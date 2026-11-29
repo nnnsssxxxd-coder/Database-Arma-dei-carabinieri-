@@ -533,7 +533,7 @@ jobs:
           for(const token of ['questions.every(missionQuestionIsValid)','blocked_reason','available,blocked_reason']){
             if(!game.includes(token))throw new Error('Mission source gate missing: '+token);
           }
-          for(const token of ['sourceNote.length >= 20','source.protocol === "https:"','options.length === 4','Number.isInteger(question.correct_index)']){
+          for(const token of ['sourceNote.length >= 40','source.protocol === "https:"','isInstitutionalMissionSource(source)','options.length === 4','Number.isInteger(question.correct_index)']){
             if(!missionValidation.includes(token))throw new Error('Mission validation module is missing: '+token);
           }
           for(const token of ['Apri la fonte istituzionale o normativa','Apri la fonte','IN REVISIONE']){
