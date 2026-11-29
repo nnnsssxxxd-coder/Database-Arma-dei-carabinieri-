@@ -20,8 +20,8 @@ insert into public.department_catalog (id,name,description,source_url,active,ser
 ('ps_mobili','Reparti Mobili','Reparti impiegati nei servizi di ordine e sicurezza pubblica.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
 ('ps_scientifica','Polizia Scientifica','Strutture tecnico-scientifiche per gli accertamenti di polizia giudiziaria.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
 ('ps_squadremobili','Squadre Mobili','Uffici investigativi delle Questure.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
-('ps_prevenzione','Reparti Prevenzione Crimine','Reparti di supporto ai servizi di prevenzione e controllo del territorio.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
-('ps_uopi','Unità Operative di Primo Intervento','Unità specializzate per interventi ad alto rischio secondo le competenze istituzionali.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
+('ps_prevenzione','Reparti Prevenzione Crimine e Unità Operative di Primo Intervento','Le UOPI sono incardinate nei Reparti Prevenzione Crimine; il catalogo le presenta come articolazione congiunta, non come reparto autonomo.','https://questure.poliziadistato.it/it/Savona/articolo/1036634402b0bff34707464781',true,'polizia'),
+('ps_upgsp','Ufficio Prevenzione Generale e Soccorso Pubblico (UPGSP)','Ufficio delle Questure che coordina le attività di prevenzione generale e soccorso pubblico, incluse le Volanti.','https://questure.poliziadistato.it/it/servizio/orari/5730dc9d14fed007295896',true,'polizia'),
 ('ps_immigrazione','Uffici Immigrazione','Uffici territoriali competenti in materia di immigrazione.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
 
 ('ei_colmoschin','9° Reggimento d’Assalto Paracadutisti “Col Moschin”','Reparto delle Forze Speciali dell’Esercito.','https://www.esercito.difesa.it/organizzazione/capo-di-sme/comfoter/comando-delle-forze-speciali-dell-esercito/index.html',true,'esercito'),
