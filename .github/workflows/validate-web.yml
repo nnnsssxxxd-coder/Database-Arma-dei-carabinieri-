@@ -35,6 +35,8 @@ jobs:
             if (config[key].ranks.length < 24) throw new Error(key + ': catalogo gradi incompleto');
             if (!config[key].source || !/^https:\/\//.test(config[key].source)) throw new Error(key + ': fonte istituzionale assente');
           }
+          if (config.aeronautica.departments.includes('Reparti Genio e Manutenzione')) throw new Error('Aeronautica catalogue contains a generic placeholder instead of a named unit');
+          if (!config.aeronautica.departments.includes('Reparto Sperimentale di Volo')) throw new Error('Aeronautica catalogue is missing the officially listed Reparto Sperimentale di Volo');
           console.log('Configurazione sei Corpi: OK');
           NODE
       - uses: denoland/setup-deno@v2
