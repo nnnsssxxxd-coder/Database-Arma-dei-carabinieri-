@@ -71,3 +71,26 @@ export function isSpecificQuestionSourceNote(raw: unknown): boolean {
   ];
   return !genericPhrases.some((phrase) => note.includes(phrase));
 }
+export function normalizeQuestionPrompt(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const value = raw.normalize("NFKC");
+  const whitespace = new Set([
+    " ", "\t", "\n", "\r", "\f", "\v", "\u00a0",
+    "\u1680", "\u2000", "\u2001", "\u2002", "\u2003",
+    "\u2004", "\u2005", "\u2006", "\u2007", "\u2008",
+    "\u2009", "\u200a", "\u2028", "\u2029", "\u202f",
+    "\u205f", "\u3000"
+  ]);
+  let normalized = "";
+  let pendingSpace = false;
+  for (const character of value) {
+    if (whitespace.has(character)) {
+      if (normalized.length) pendingSpace = true;
+      continue;
+    }
+    if (pendingSpace) normalized += " ";
+    normalized += character;
+    pendingSpace = false;
+  }
+  return normalized.toLocaleLowerCase("it");
+}
