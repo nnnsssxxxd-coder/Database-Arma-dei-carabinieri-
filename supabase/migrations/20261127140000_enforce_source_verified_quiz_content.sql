@@ -19,7 +19,7 @@ begin
         or
         (source_url is not null and source_note is not null
           and source_url ~ '^https://[^[:space:]]+$'
-          and length(btrim(source_note)) >= 20)
+          and length(btrim(source_note)) >= 40)
       );
   end if;
   if not exists (select 1 from pg_constraint where conname='department_questions_source_pair_check' and conrelid='public.department_questions'::regclass) then
@@ -29,7 +29,7 @@ begin
         or
         (source_url is not null and source_note is not null
           and source_url ~ '^https://[^[:space:]]+$'
-          and length(btrim(source_note)) >= 20)
+          and length(btrim(source_note)) >= 40)
       );
   end if;
 end $$;
@@ -94,7 +94,7 @@ begin
     and q.correct_index between 0 and 3
     and length(btrim(coalesce(q.explanation,'')))>=20
     and q.source_url ~ '^https://[^[:space:]]+$'
-    and length(btrim(coalesce(q.source_note,'')))>=20
+    and length(btrim(coalesce(q.source_note,'')))>=40
     and lower(btrim(q.prompt)) not like 'seleziona l''alternativa corretta:%'
     and lower(btrim(q.explanation)) not like '%la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento%'
     and case when jsonb_typeof(q.options)='array' then
@@ -200,7 +200,7 @@ begin
     and q.correct_index between 0 and 3
     and length(btrim(coalesce(q.explanation,'')))>=20
     and q.source_url ~ '^https://[^[:space:]]+$'
-    and length(btrim(coalesce(q.source_note,'')))>=20
+    and length(btrim(coalesce(q.source_note,'')))>=40
     and case when jsonb_typeof(q.options)='array' then
       (select count(distinct lower(btrim(option)))
        from jsonb_array_elements_text(q.options) as options(option))=4
@@ -288,7 +288,7 @@ begin
    and q.correct_index between 0 and 3
    and length(btrim(coalesce(q.explanation,'')))>=20
    and q.source_url ~ '^https://[^[:space:]]+$'
-   and length(btrim(coalesce(q.source_note,'')))>=20
+   and length(btrim(coalesce(q.source_note,'')))>=40
    and lower(btrim(q.prompt)) not like 'seleziona l''alternativa corretta:%'
    and lower(btrim(q.explanation)) not like '%la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento%'
    and case when jsonb_typeof(q.options)='array' then
