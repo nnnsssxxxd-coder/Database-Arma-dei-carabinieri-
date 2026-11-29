@@ -92,6 +92,11 @@ jobs:
               !engine.includes('normalizeQuestionPrompt(q.prompt)')) {
             throw new Error('Prompt normalization must be shared by general and department quiz integrity checks');
           }
+          if (!engine.includes('db.rpc("vehicle_bank_has_cross_vehicle_duplicates"') ||
+              !migration.includes('count(distinct q.vehicle_id) > 1') ||
+              !engine.includes('bank_blocked_reason')) {
+            throw new Error('Vehicle quizzes must reject cross-vehicle duplicate prompts and expose the reason');
+          }
           console.log('PASS: cross-department duplicate guard is branch-scoped and prompt normalization is shared');
           NODE
       - name: Validate manifest and application shell
