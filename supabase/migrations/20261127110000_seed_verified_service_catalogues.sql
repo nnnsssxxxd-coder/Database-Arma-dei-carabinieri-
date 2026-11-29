@@ -10,7 +10,7 @@ insert into public.department_catalog (id,name,description,source_url,active,ser
 ('cc_nas','Comando Carabinieri per la Tutela della Salute (NAS)','Specialità dedicata alla tutela della salute pubblica e alla vigilanza nei settori di competenza.','https://www.carabinieri.it/chi-siamo/oggi/organizzazione',true,'carabinieri'),
 ('cc_nil','Comando Carabinieri per la Tutela del Lavoro','Specialità dedicata alla vigilanza e alla tutela della normativa lavoristica.','https://www.carabinieri.it/chi-siamo/oggi/organizzazione',true,'carabinieri'),
 ('cc_tpc','Comando Carabinieri per la Tutela del Patrimonio Culturale','Specialità dedicata alla protezione del patrimonio culturale e artistico.','https://www.carabinieri.it/chi-siamo/oggi/organizzazione',true,'carabinieri'),
-('cc_tutela','Reparti per esigenze specifiche','Raggruppa ulteriori articolazioni specialistiche e di supporto previste dall’organizzazione.','https://www.carabinieri.it/chi-siamo/oggi/organizzazione',true,'carabinieri'),
+('cc_agroalimentare','Comando Carabinieri per la Tutela Agroalimentare','Reparto speciale dipendente dal CUFAA, impegnato nella tutela della filiera agroalimentare e nella verifica del corretto impiego dei finanziamenti comunitari.','https://www.carabinieri.it/chi-siamo/oggi/organizzazione/tutela-forestale-ambientale-e-agroalimentare',true,'carabinieri'),
 
 ('ps_questure','Questure e Commissariati','Presidi territoriali della Polizia di Stato.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
 ('ps_stradale','Polizia Stradale','Specialità per la vigilanza e la sicurezza della circolazione stradale.','https://www.poliziadistato.it/articolo/407618cf8d1cc196741529944',true,'polizia'),
