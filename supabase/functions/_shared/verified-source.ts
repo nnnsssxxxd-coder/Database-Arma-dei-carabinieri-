@@ -19,3 +19,15 @@ export function isTrustedQuestionSource(raw: unknown): boolean {
     hostname === domain || hostname.endsWith(`.${domain}`)
   ) || TRUSTED_SOURCE_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
 }
+
+export function isSpecificQuestionSourceNote(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  const note = raw.trim().toLocaleLowerCase("it");
+  if (note.length < 20) return false;
+  return ![
+    "fonte",
+    "fonte istituzionale",
+    "fonte normativa",
+    "domanda basata su fonte normativa o istituzionale; formulazione alternativa."
+  ].includes(note);
+}
