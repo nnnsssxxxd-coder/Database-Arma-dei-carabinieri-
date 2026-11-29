@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isSpecificQuestionSourceNote, isTrustedQuestionSource } from "../_shared/verified-source.ts";
+import { isSpecificQuestionSourceNote, isTrustedQuestionSource, normalizeQuestionPrompt } from "../_shared/verified-source.ts";
 const ALLOWED_ORIGINS = new Set([
   
   "https://localhost",
@@ -26,7 +26,7 @@ const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(url, service, { auth: { persistSession: false } });
 const SESSION_MS = 45 * 60 * 1000;
 function validVehicleQuestionRow(q:any){
- const options=q?.options,prompt=String(q?.prompt??"").trim(),normalizedPrompt=prompt.toLocaleLowerCase("it"),source=String(q?.source_url??"").trim(),note=String(q?.source_note??"").trim(),explanation=String(q?.explanation??"").trim().toLocaleLowerCase("it");
+ const options=q?.options,prompt=String(q?.prompt??"").trim(),normalizedPrompt=normalizeQuestionPrompt(prompt),source=String(q?.source_url??"").trim(),note=String(q?.source_note??"").trim(),explanation=String(q?.explanation??"").trim().toLocaleLowerCase("it");
  const genericExplanation=explanation.includes("la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento");
  const templatePrompt=normalizedPrompt.startsWith("seleziona l'alternativa corretta:");
  const placeholderSourceNote=note.toLocaleLowerCase("it")==="domanda basata su fonte normativa o istituzionale; formulazione alternativa.";
@@ -387,10 +387,13 @@ Deno.serve(async (req: Request) => {
         return reply(req,{ attempt_id: open.id, questions, answers: open.answers ?? [], expires_at: new Date(new Date(open.started_at).getTime() + SESSION_MS).toISOString(), resumed: true, membership });
       }
       if (open) await db.from("department_quiz_attempts").update({ completed_at: new Date().toISOString() }).eq("id", open.id).eq("service_branch",branch).is("completed_at", null);
+      const {data:crossDepartmentDuplicates,error:crossDepartmentDuplicateError}=await db.rpc("department_bank_has_cross_department_duplicates",{p_service_branch:branch});
+      if(crossDepartmentDuplicateError||typeof crossDepartmentDuplicates!=="boolean")return reply(req,{error:"Impossibile verificare l'unicità dei quesiti tra reparti."},500);
+      if(crossDepartmentDuplicates)return reply(req,{error:"Banca reparto bloccata: lo stesso quesito è riutilizzato in più reparti dello stesso Corpo. È necessaria una revisione editoriale."},409);
       const band = membership.rank < 2 ? 0 : membership.rank < 5 ? 1 : 2;
       const { data: bankRows, error: bankCountError } = await db.from("department_questions").select("id,prompt,options,correct_index,explanation,rank_band,source_url,source_note").eq("department_id", membership.department_id).eq("service_branch",branch).eq("active",true);
       const validBankRows=(bankRows??[]).filter(validQuestionRow);
-      const normalizedPrompts=validBankRows.map((q:any)=>String(q.prompt??"").trim().replace(/\\s+/g," ").toLocaleLowerCase("it"));
+      const normalizedPrompts=validBankRows.map((q:any)=>normalizeQuestionPrompt(q.prompt));
       const uniquePromptCount=new Set(normalizedPrompts).size;
       const rankBandCounts=[0,1,2].map(value=>validBankRows.filter((q:any)=>Number(q.rank_band)===value).length);
       if (bankCountError || (bankRows??[]).length!==100 || validBankRows.length!==100 || uniquePromptCount!==100 || rankBandCounts.some(value=>value<4)) return reply(req,{ error: "Banca reparto non completa o non verificata: servono 100 quesiti distinti, validi, spiegati e distribuiti su tutti i livelli." }, 409);
