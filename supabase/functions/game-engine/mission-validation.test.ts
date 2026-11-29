@@ -18,7 +18,7 @@ const validQuestion: MissionQuestion = {
   source_note: "Normattiva: repertorio ufficiale per consultare il testo vigente degli atti normativi citati nella scheda."
 };
 
-Deno.test("accepts only four explicit, distinct and sourced mission options", () => {
+Deno.test("accepts only four explicit, distinct and institutionally sourced mission options", () => {
   assert(missionQuestionIsValid(validQuestion), "A complete sourced question should be valid");
   const options = missionOptions(validQuestion);
   assert(options.length === 4, "Exactly four authored options must be returned");
@@ -38,14 +38,22 @@ Deno.test("rejects duplicated options", () => {
 
 Deno.test("rejects invalid answer indexes", () => {
   assert(!missionQuestionIsValid({ ...validQuestion, correct_index: 4 }), "Out-of-range answer index must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, correct_index: -1 }), "Negative answer index must be rejected");
 });
 
-Deno.test("rejects missing, non-HTTPS or underspecified sources", () => {
+Deno.test("rejects missing, non-HTTPS, non-institutional or misleading sources", () => {
   assert(!missionQuestionIsValid({ ...validQuestion, source_url: undefined }), "Missing source must be rejected");
-  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "http://example.org" }), "Non-HTTPS source must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "http://normattiva.it/" }), "Non-HTTPS source must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "https://example.org/" }), "Arbitrary HTTPS source must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "https://normattiva.it.example.org/" }), "Lookalike host must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "https://normattiva.it@evil.example/" }), "Credential-based host spoofing must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_url: "https://www.normattiva.it:8443/" }), "Non-standard source port must be rejected");
   assert(!missionQuestionIsValid({ ...validQuestion, source_note: "Fonte" }), "Non-specific source note must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_note: "Fonte istituzionale non descritta." }), "Short source note must be rejected");
 });
 
-Deno.test("rejects short explanations", () => {
+Deno.test("accepts official subdomains and rejects short explanations", () => {
+  assert(missionQuestionIsValid({ ...validQuestion, source_url: "https://www.normattiva.it/ricerca" }), "Official source subdomains should be accepted");
+  assert(missionQuestionIsValid({ ...validQuestion, source_url: "https://www.difesa.it/" }), "Defence institutional sources should be accepted");
   assert(!missionQuestionIsValid({ ...validQuestion, explanation: "Risposta corretta." }), "Short explanation must be rejected");
 });
