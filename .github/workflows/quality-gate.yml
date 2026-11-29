@@ -36,8 +36,10 @@ jobs:
             supabase/functions/ministry-login/index.ts \
             supabase/functions/site/index.ts \
             supabase/functions/traffic-control-engine/index.ts
-      - name: Test mission question validation
-        run: deno test --no-config --no-lock supabase/functions/game-engine/mission-validation.test.ts
+      - name: Test sourced question validation
+        run: |
+          deno test --no-config --no-lock supabase/functions/game-engine/mission-validation.test.ts
+          deno test --no-config --no-lock supabase/functions/_shared/verified-source.test.ts
       - name: Validate manifest and application shell
         run: |
           node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')); if(!m.name || !m.start_url || !Array.isArray(m.icons) || !m.icons.length) process.exit(1); for(const f of ['index.html','service-worker.js','app-icon.svg']) if(!fs.existsSync(f)) throw new Error('Missing '+f);"
@@ -45,6 +47,8 @@ jobs:
         run: |
           node <<'NODE'
           const fs=require('fs');
+          for(const token of ['export function isTrustedQuestionSource','source.protocol !== "https:"','source.username || source.password || source.port','TRUSTED_SOURCE_DOMAINS','TRUSTED_SOURCE_SUFFIXES']) if(!sourceValidation.includes(token)) throw new Error('Shared trusted-source policy missing: '+token);
+          for(const token of ['arbitrary HTTPS hosts','lookalike domains','www.physicsclassroom.com','normattiva.it@evil.example']) if(!sourceTests.includes(token)) throw new Error('Trusted-source regression test missing: '+token);
           const html=fs.readFileSync('index.html','utf8');
           const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let n=0;
@@ -530,14 +534,16 @@ jobs:
           const department=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
           const game=fs.readFileSync('supabase/functions/game-engine/index.ts','utf8');
           const missionValidation=fs.readFileSync('supabase/functions/game-engine/mission-validation.ts','utf8');
+          const sourceValidation=fs.readFileSync('supabase/functions/_shared/verified-source.ts','utf8');
+          const sourceTests=fs.readFileSync('supabase/functions/_shared/verified-source.test.ts','utf8');
           const html=fs.readFileSync('index.html','utf8');
           for(const token of ['add column if not exists source_url','add column if not exists source_note','quiz_questions_source_pair_check','department_questions_source_pair_check','create or replace function public.complete_quiz_attempt','create or replace function public.complete_rank_exam','create or replace function public.complete_department_quiz',"'review',v_review"]){
             if(!migration.includes(token))throw new Error('Source-traceability migration missing: '+token);
           }
-          for(const token of ['function validGeneralQuestion','source_url,source_note','const valid=data.length===100&&data.every((q:any)=>validGeneralQuestion(q,seen))','category==="Tutte le materie"?data:data.filter','questionPool("Tutte le materie",branch)','100 quesiti completi, distinti e corredati da fonti verificabili']){
+          for(const token of ['function validGeneralQuestion','source_url,source_note','isTrustedQuestionSource(source)','const valid=data.length===100&&data.every((q:any)=>validGeneralQuestion(q,seen))','category==="Tutte le materie"?data:data.filter','questionPool("Tutte le materie",branch)','100 quesiti completi, distinti e corredati da fonti verificabili']){
             if(!quiz.includes(token))throw new Error('General quiz source gate missing: '+token);
           }
-          for(const token of ['sourceNote.length>=20','source_url,source_note','questions.every(validQuestionRow)','fonte verificabile.']){
+          for(const token of ['sourceNote.length>=20','source_url,source_note','isTrustedQuestionSource(source)','questions.every(validQuestionRow)','fonte verificabile.']){
             if(!department.includes(token))throw new Error('Department quiz source gate missing: '+token);
           }
           for(const token of ['questions.every(missionQuestionIsValid)','blocked_reason','available,blocked_reason']){
