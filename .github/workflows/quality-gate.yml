@@ -517,7 +517,11 @@ jobs:
             if(!board.includes(token)) throw new Error('Mission result feedback missing: '+token);
           }
           if(board.includes('await loadMissionBoard();')) throw new Error('Mission success must not erase the explanation panel immediately');
-          console.log('PASS mission option bounds, server-side grading, explanations on success and persistent feedback');
+          const missionScope=fs.readFileSync('supabase/migrations/20261127160000_scope_mission_completion_to_service_branch.sql','utf8');
+          for(const token of ['drop constraint if exists game_mission_completions_user_id_mission_id_key','unique (user_id, service_branch, mission_id)','game_mission_completions_user_branch_mission_key']){
+            if(!missionScope.includes(token))throw new Error('Mission completion must be unique per user, Corps and mission: '+token);
+          }
+          console.log('PASS mission option bounds, branch-scoped completion uniqueness, server-side grading, explanations on success and persistent feedback');
           NODE
       - name: Validate quiz category parity across all six institutions
         run: |
