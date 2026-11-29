@@ -534,8 +534,8 @@ jobs:
           const missionValidation=fs.readFileSync('supabase/functions/game-engine/mission-validation.ts','utf8');
           const sourceValidation=fs.readFileSync('supabase/functions/_shared/verified-source.ts','utf8');
           const sourceTests=fs.readFileSync('supabase/functions/_shared/verified-source.test.ts','utf8');
-          for(const token of ['export function isTrustedQuestionSource','source.protocol !== "https:"','source.username || source.password || source.port','TRUSTED_SOURCE_DOMAINS','TRUSTED_SOURCE_SUFFIXES']) if(!sourceValidation.includes(token)) throw new Error('Shared trusted-source policy missing: '+token);
-          for(const token of ['arbitrary HTTPS hosts','lookalike domains','www.physicsclassroom.com','normattiva.it@evil.example']) if(!sourceTests.includes(token)) throw new Error('Trusted-source regression test missing: '+token);
+          for(const token of ['export function isTrustedQuestionSource','export function isSpecificQuestionSourceNote','source.protocol !== "https:"','source.username || source.password || source.port','TRUSTED_SOURCE_DOMAINS','TRUSTED_SOURCE_SUFFIXES']) if(!sourceValidation.includes(token)) throw new Error('Shared trusted-source policy missing: '+token);
+          for(const token of ['arbitrary HTTPS hosts','lookalike domains','www.physicsclassroom.com','normattiva.it@evil.example','rejects generic source-note placeholders','Fonte istituzionale']) if(!sourceTests.includes(token)) throw new Error('Trusted-source regression test missing: '+token);
           const html=fs.readFileSync('index.html','utf8');
           for(const token of ['add column if not exists source_url','add column if not exists source_note','quiz_questions_source_pair_check','department_questions_source_pair_check','create or replace function public.complete_quiz_attempt','create or replace function public.complete_rank_exam','create or replace function public.complete_department_quiz',"'review',v_review"]){
             if(!migration.includes(token))throw new Error('Source-traceability migration missing: '+token);
