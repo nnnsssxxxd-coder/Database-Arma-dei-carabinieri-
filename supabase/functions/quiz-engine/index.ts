@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isSpecificQuestionSourceNote, isTrustedQuestionSource } from "../_shared/verified-source.ts";
+import { isSpecificQuestionSourceNote, isTrustedQuestionSource, normalizeQuestionPrompt } from "../_shared/verified-source.ts";
 const ALLOWED_ORIGINS=new Set(["https://localhost","capacitor://localhost","ionic://localhost","http://localhost","http://localhost:8100","https://localhost:8100","https://nnnsssxxxd-coder.github.io"]);
 function corsHeadersFor(req:Request){const origin=req.headers.get("Origin")??"";return {...(ALLOWED_ORIGINS.has(origin)?{"Access-Control-Allow-Origin":origin}:{}),"Vary":"Origin","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Max-Age":"86400"};}
 function reply(req:Request,data:unknown,status=200){return new Response(JSON.stringify(data),{status,headers:{...corsHeadersFor(req),"Content-Type":"application/json","Cache-Control":"no-store"}});}
@@ -7,8 +7,8 @@ const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,
 const db=createClient(url,service,{auth:{persistSession:false}});
 const WINDOW_MS=24*60*60*1000, SESSION_MS=45*60*1000;
 function validGeneralQuestion(q:any,seen:Set<string>){
- const rawPrompt=String(q.prompt??"").trim(),prompt=rawPrompt.toLocaleLowerCase("it");
- const canonicalPrompt=prompt.replace(/^seleziona l'alternativa corretta:\s*/i,"").trim();
+ const rawPrompt=String(q.prompt??"").trim(),prompt=normalizeQuestionPrompt(rawPrompt);
+ const canonicalPrompt=prompt;
  const options=q.options,explanation=String(q.explanation??"").trim().toLocaleLowerCase("it");
  const source=String(q.source_url??"").trim(),sourceNote=String(q.source_note??"").trim();
  const genericExplanation=explanation.includes("la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento");
