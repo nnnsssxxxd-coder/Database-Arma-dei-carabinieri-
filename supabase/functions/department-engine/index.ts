@@ -30,7 +30,7 @@ function validVehicleQuestionRow(q:any){
  const genericExplanation=explanation.includes("la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento");
  const templatePrompt=normalizedPrompt.startsWith("seleziona l'alternativa corretta:");
  const placeholderSourceNote=note.toLocaleLowerCase("it")==="domanda basata su fonte normativa o istituzionale; formulazione alternativa.";
- return prompt.length>=12&&!templatePrompt&&!genericExplanation&&!placeholderSourceNote&&isTrustedQuestionSource(source)&&isSpecificQuestionSourceNote(note)&&explanation.length>=20&&Array.isArray(options)&&options.length===4&&options.every((value:any)=>typeof value==="string"&&value.trim().length>0)&&new Set(options.map((value:string)=>value.trim().toLocaleLowerCase("it"))).size===4&&Number.isInteger(q?.correct_index)&&q.correct_index>=0&&q.correct_index<=3&&["physics","technical","regulations"].includes(q?.category);
+ return prompt.length>=12&&!templatePrompt&&!genericExplanation&&!placeholderSourceNote&&isTrustedQuestionSource(source, "vehicle")&&isSpecificQuestionSourceNote(note)&&explanation.length>=20&&Array.isArray(options)&&options.length===4&&options.every((value:any)=>typeof value==="string"&&value.trim().length>0)&&new Set(options.map((value:string)=>value.trim().toLocaleLowerCase("it"))).size===4&&Number.isInteger(q?.correct_index)&&q.correct_index>=0&&q.correct_index<=3&&["physics","technical","regulations"].includes(q?.category);
 }
 function validQuestionRow(q:any){
  const options=q?.options,prompt=String(q?.prompt??"").trim(),normalizedPrompt=prompt.toLocaleLowerCase("it"),source=String(q?.source_url??"").trim(),sourceNote=String(q?.source_note??"").trim(),explanation=String(q?.explanation??"").trim().toLocaleLowerCase("it");
