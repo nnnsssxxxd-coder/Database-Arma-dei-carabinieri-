@@ -97,12 +97,14 @@ Deno.serve(async (req: Request) => {
            db.from("department_vehicle_brevetti").select("vehicle_id,vehicle_name,vehicle_type,selected_at").eq("user_id",user.id).eq("service_branch",branch).maybeSingle()
          ]);
          if(catalogError||chosenError)return reply(req,{error:"Impossibile caricare catalogo o scelta brevetto."},500);
+         const {data:crossVehicleDuplicates,error:crossVehicleDuplicateError}=await db.rpc("vehicle_bank_has_cross_vehicle_duplicates",{p_service_branch:branch});
+         if(crossVehicleDuplicateError||typeof crossVehicleDuplicates!=="boolean")return reply(req,{error:"Impossibile verificare l'unicità dei quesiti tra mezzi."},500);
          const vehicleIds=(catalog??[]).map((item:any)=>item.id);
          const {data:bankRows,error:bankStatusError}=vehicleIds.length?await db.from("vehicle_brevetto_question_bank").select("vehicle_id,category,prompt,options,correct_index,explanation,source_url,source_note").in("vehicle_id",vehicleIds).eq("active",true):{data:[],error:null};
          if(bankStatusError)return reply(req,{error:"Impossibile verificare la completezza dei quiz veicolo."},500);
          const bankCounts=new Map<string,{total:number;physics:number;technical:number;regulations:number;invalid:number;prompts:Set<string>}>();
-         for(const row of bankRows??[]){const count=bankCounts.get(row.vehicle_id)??{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()};count.total++;if(row.category==="physics")count.physics++;if(row.category==="technical")count.technical++;if(row.category==="regulations")count.regulations++;const prompt=String(row.prompt??"").trim().toLocaleLowerCase("it");if(!validVehicleQuestionRow(row)||count.prompts.has(prompt))count.invalid++;count.prompts.add(prompt);bankCounts.set(row.vehicle_id,count);}
-         const catalogWithReadiness=(catalog??[]).map((item:any)=>{const count=bankCounts.get(item.id)??{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()};return {...item,bank_total:count.total,bank_ready:count.total===100&&count.physics===30&&count.technical===40&&count.regulations===30&&count.invalid===0&&count.prompts.size===100};});
+         for(const row of bankRows??[]){const count=bankCounts.get(row.vehicle_id)??{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()};count.total++;if(row.category==="physics")count.physics++;if(row.category==="technical")count.technical++;if(row.category==="regulations")count.regulations++;const prompt=normalizeQuestionPrompt(row.prompt);if(!validVehicleQuestionRow(row)||count.prompts.has(prompt))count.invalid++;count.prompts.add(prompt);bankCounts.set(row.vehicle_id,count);}
+         const catalogWithReadiness=(catalog??[]).map((item:any)=>{const count=bankCounts.get(item.id)??{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()};return {...item,bank_total:count.total,bank_ready:!crossVehicleDuplicates&&count.total===100&&count.physics===30&&count.technical===40&&count.regulations===30&&count.invalid===0&&count.prompts.size===100,bank_blocked_reason:crossVehicleDuplicates?"Domande duplicate tra mezzi dello stesso Corpo: revisione editoriale richiesta.":null};});
          const {data:cycle,error:cycleError}=await db.from("vehicle_brevetto_cycles").select("completed_attempts,cooldown_until,cycle_number").eq("user_id",user.id).eq("service_branch",branch).maybeSingle();
          if(cycleError)return reply(req,{error:"Impossibile caricare il ciclo del brevetto."},500);
          const storedCooldown=cycle?.cooldown_until??null;
@@ -120,9 +122,12 @@ Deno.serve(async (req: Request) => {
          const {data:vehicle,error:vehicleError}=await db.from("vehicle_brevetto_catalog").select("id,display_name,vehicle_domain").eq("id",vehicleId).eq("service_branch",branch).eq("active",true).maybeSingle();
          if(vehicleError)return reply(req,{error:"Impossibile verificare il veicolo."},500);
          if(!vehicle)return reply(req,{error:"Veicolo non presente nel catalogo del Corpo."},400);
+         const {data:crossVehicleDuplicates,error:crossVehicleDuplicateError}=await db.rpc("vehicle_bank_has_cross_vehicle_duplicates",{p_service_branch:branch});
+         if(crossVehicleDuplicateError||typeof crossVehicleDuplicates!=="boolean")return reply(req,{error:"Impossibile verificare l'unicità dei quesiti tra mezzi."},500);
+         if(crossVehicleDuplicates)return reply(req,{error:"Scelta non disponibile: la banca contiene quesiti riutilizzati tra più mezzi dello stesso Corpo."},409);
          const {data:vehicleBank,error:vehicleBankError}=await db.from("vehicle_brevetto_question_bank").select("category,prompt,options,correct_index,explanation,source_url,source_note").eq("vehicle_id",vehicleId).eq("active",true);
          if(vehicleBankError)return reply(req,{error:"Impossibile verificare la banca del veicolo."},500);
-         const bankCounts=(vehicleBank??[]).reduce((count:any,row:any)=>{count.total++;if(row.category==="physics")count.physics++;if(row.category==="technical")count.technical++;if(row.category==="regulations")count.regulations++;const prompt=String(row.prompt??"").trim().toLocaleLowerCase("it");if(!validVehicleQuestionRow(row)||count.prompts.has(prompt))count.invalid++;count.prompts.add(prompt);return count;},{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()});
+         const bankCounts=(vehicleBank??[]).reduce((count:any,row:any)=>{count.total++;if(row.category==="physics")count.physics++;if(row.category==="technical")count.technical++;if(row.category==="regulations")count.regulations++;const prompt=normalizeQuestionPrompt(row.prompt);if(!validVehicleQuestionRow(row)||count.prompts.has(prompt))count.invalid++;count.prompts.add(prompt);return count;},{total:0,physics:0,technical:0,regulations:0,invalid:0,prompts:new Set<string>()});
          if(bankCounts.total!==100||bankCounts.physics!==30||bankCounts.technical!==40||bankCounts.regulations!==30||bankCounts.invalid!==0||bankCounts.prompts.size!==100)return reply(req,{error:"Il quiz di questo mezzo è in preparazione: servono 100 quesiti distinti, spiegati e corredati da fonti (30 fisica, 40 tecnica, 30 normativa)."},409);
          const {data:existing,error:existingError}=await db.from("department_vehicle_brevetti").select("vehicle_id").eq("user_id",user.id).eq("service_branch",branch).maybeSingle();
          if(existingError)return reply(req,{error:"Impossibile verificare la scelta già registrata."},500);
@@ -135,6 +140,9 @@ Deno.serve(async (req: Request) => {
          const {data:selected,error:selectedError}=await db.from("department_vehicle_brevetti").select("vehicle_id,vehicle_name,vehicle_type").eq("user_id",user.id).eq("service_branch",branch).maybeSingle();
          if(selectedError)return reply(req,{error:"Impossibile verificare il veicolo scelto."},500);
          if(!selected)return reply(req,{error:"Scegli prima il Brevetto veicolo speciale."},403);
+         const {data:crossVehicleDuplicates,error:crossVehicleDuplicateError}=await db.rpc("vehicle_bank_has_cross_vehicle_duplicates",{p_service_branch:branch});
+         if(crossVehicleDuplicateError||typeof crossVehicleDuplicates!=="boolean")return reply(req,{error:"Impossibile verificare l'unicità dei quesiti tra mezzi."},500);
+         if(crossVehicleDuplicates)return reply(req,{error:"Quiz bloccato: alcuni quesiti sono riutilizzati in più mezzi dello stesso Corpo. È necessaria una revisione editoriale."},409);
          // Fail closed: never serve a brevetto quiz from a partial or misclassified bank.
          // The required bank is exactly 100 active, sourced, distinct questions per vehicle:
          // 30 physics, 40 technical questions relevant to the vehicle domain, 30 applicable regulations.
@@ -150,7 +158,7 @@ Deno.serve(async (req: Request) => {
            const category=String(q.category??"");
            if(category==="physics"||category==="technical"||category==="regulations")
              bankCounts[category as keyof typeof bankCounts]++;
-           const prompt=String(q.prompt??"").trim().toLocaleLowerCase("it");
+           const prompt=normalizeQuestionPrompt(q.prompt);
            if(!prompt||seenPrompts.has(prompt)||!validVehicleQuestionRow(q))invalidRows++;
            seenPrompts.add(prompt);
          }
