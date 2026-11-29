@@ -558,6 +558,18 @@ jobs:
           if(!seed.includes('1036634402b0bff34707464781')||!seed.includes('5730dc9d14fed007295896'))throw new Error('Polizia UOPI/UPGSP catalogue rows must cite their official Questura sources');
           if(!seed.includes("'cc_agroalimentare'")||seed.includes("'cc_tutela'"))throw new Error('Carabinieri seed must use the verified Agroalimentare command instead of a generic placeholder');
           if(!seed.includes('tutela-forestale-ambientale-e-agroalimentare'))throw new Error('Agroalimentare catalogue entry must cite the official Carabinieri source');
+          const prefixBranch={cc:'carabinieri',ps:'polizia',ei:'esercito',mm:'marina',am:'aeronautica'};
+          const seededRows=[...seed.matchAll(/\('((?:cc|ps|ei|mm|am)_[a-z0-9_]+)','([^']+)'/g)];
+          const counts={};
+          for(const [,id,name] of seededRows){
+            const branch=id.slice(0,2);
+            const target=prefixBranch[branch];
+            if(!target||!config[target].departments.includes(name))throw new Error('Seeded department name does not match the six-corps configuration: '+id+' / '+name);
+            counts[branch]=(counts[branch]||0)+1;
+          }
+          for(const [prefix,expected] of Object.entries({cc:7,ps:11,ei:11,mm:11,am:11})){
+            if(counts[prefix]!==expected)throw new Error(prefix+' department seed count mismatch: '+counts[prefix]+' / '+expected);
+          }
           console.log('PASS: six quiz categories and current institutional department nomenclature match the seeded catalogues');
           NODE
       - name: Validate promotion exam answer explanations
