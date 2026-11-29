@@ -433,9 +433,12 @@ jobs:
             'options.length === 4',
             'new Set(options.map((option) => option.trim().toLocaleLowerCase("it"))).size === 4',
             'source.protocol === "https:"',
-            'sourceNote.length >= 20'
+            'isInstitutionalMissionSource(source)',
+            'TRUSTED_MISSION_SOURCE_DOMAINS',
+            'hostname.endsWith(".gov.it")',
+            'sourceNote.length >= 40'
           ]) if(!validation.includes(token)) throw new Error('Mission question integrity guard missing: '+token);
-          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
+          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
           if(game.includes('MISSION_FOURTH_DISTRACTOR')||validation.includes('options.push(')) throw new Error('Mission questions must never receive a fabricated fourth option');
           const board=html.slice(html.indexOf('async function loadMissionBoard'),html.indexOf('async function refreshPatrolStatus'));
           for(const token of ['Missione superata · ','Risposta corretta: ','button.textContent="Missione completata"','questions.forEach(q=>q.querySelectorAll("input").forEach(input=>input.disabled=true))']) {
