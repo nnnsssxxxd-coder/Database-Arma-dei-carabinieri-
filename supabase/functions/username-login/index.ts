@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } = await admin
       .from("profiles")
       .select("id, active, deleted")
-      .ilike("username", username)
+      .eq("username", username)
       .maybeSingle();
     if (profileError) return reply(req, { error: "Accesso temporaneamente non disponibile. Riprova." }, 500);
     if (!profile || !profile.active || profile.deleted) {
