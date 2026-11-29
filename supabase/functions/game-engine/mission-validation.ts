@@ -7,6 +7,39 @@ export type MissionQuestion = {
   source_note?: string;
 };
 
+const TRUSTED_MISSION_SOURCE_DOMAINS = new Set([
+  "normattiva.it",
+  "gazzettaufficiale.it",
+  "interno.gov.it",
+  "poliziadistato.it",
+  "carabinieri.it",
+  "gdf.gov.it",
+  "difesa.it",
+  "garanteprivacy.it",
+  "mit.gov.it",
+  "protezionecivile.gov.it",
+  "vigilfuoco.it",
+  "giustizia.it",
+  "agenziaentrate.gov.it",
+  "adm.gov.it",
+  "agid.gov.it",
+  "istat.it",
+  "inps.it",
+  "salute.gov.it",
+  "iss.it",
+  "eur-lex.europa.eu",
+  "europa.eu"
+]);
+
+function isInstitutionalMissionSource(source: URL): boolean {
+  const hostname = source.hostname.toLowerCase().replace(/\\.$/, "");
+  if (!hostname || source.username || source.password || source.port) return false;
+
+  return [...TRUSTED_MISSION_SOURCE_DOMAINS].some((domain) =>
+    hostname === domain || hostname.endsWith(`.${domain}`)
+  ) || hostname.endsWith(".gov.it") || hostname.endsWith(".difesa.it");
+}
+
 export function missionOptions(question: MissionQuestion): string[] {
   return Array.isArray(question?.options) ? [...question.options] : [];
 }
@@ -33,6 +66,6 @@ export function missionQuestionIsValid(question: MissionQuestion): boolean {
     question.correct_index < 4 &&
     question.explanation.trim().length >= 20 &&
     source.protocol === "https:" &&
-    source.hostname.length > 0 &&
-    sourceNote.length >= 20;
+    isInstitutionalMissionSource(source) &&
+    sourceNote.length >= 40;
 }
