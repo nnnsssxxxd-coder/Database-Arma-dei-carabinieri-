@@ -1,4 +1,4 @@
-import { isSpecificQuestionSourceNote, isTrustedQuestionSource } from "./verified-source.ts";
+import { isSpecificQuestionSourceNote, isTrustedQuestionSource, normalizeQuestionPrompt } from "./verified-source.ts";
 
 Deno.test("accepts institutional and normative sources by default", () => {
   const trusted = [
@@ -75,5 +75,16 @@ Deno.test("rejects short, generic and placeholder source notes", () => {
   }
   if (!isSpecificQuestionSourceNote("Normattiva, decreto legislativo 30 aprile 1992, n. 285, articolo 186, comma 1: disciplina della guida in stato di ebbrezza e dei relativi accertamenti.")) {
     throw new Error("A specific legal citation should be accepted");
+  }
+});
+
+Deno.test("normalizes Unicode, repeated spaces and line breaks before duplicate comparison", () => {
+  const first = normalizeQuestionPrompt("  Quale\tè  la\nprocedura? ");
+  const second = normalizeQuestionPrompt("QUALE è la procedura?");
+  if (first !== "quale è la procedura?" || first !== second) {
+    throw new Error("Equivalent prompts must have the same normalized representation");
+  }
+  if (normalizeQuestionPrompt("ＡＲＭＡ") !== "arma") {
+    throw new Error("NFKC compatibility normalization must be applied");
   }
 });
