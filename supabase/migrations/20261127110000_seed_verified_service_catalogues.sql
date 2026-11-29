@@ -58,7 +58,7 @@ insert into public.department_catalog (id,name,description,source_url,active,ser
 ('am_6stormo','6° Stormo','Stormo dell’organizzazione periferica dell’Aeronautica.','https://www.aeronautica.difesa.it/amministrazione-trasparente/organizzazione_2/articolazione_uffici/organizzazione-aeronautica-militare/',true,'aeronautica'),
 ('am_32stormo','32° Stormo','Stormo dell’organizzazione periferica dell’Aeronautica.','https://www.aeronautica.difesa.it/amministrazione-trasparente/organizzazione_2/articolazione_uffici/organizzazione-aeronautica-militare/',true,'aeronautica'),
 ('am_51stormo','51° Stormo','Stormo dell’organizzazione periferica dell’Aeronautica.','https://www.aeronautica.difesa.it/amministrazione-trasparente/organizzazione_2/articolazione_uffici/organizzazione-aeronautica-militare/',true,'aeronautica'),
-('am_genio','Reparti Genio e Manutenzione','Reparti di supporto tecnico, infrastrutturale e manutentivo.','https://www.aeronautica.difesa.it/amministrazione-trasparente/organizzazione_2/articolazione_uffici/organizzazione-aeronautica-militare/',true,'aeronautica')
+('am_rsv','Reparto Sperimentale di Volo','Reparto responsabile delle prove a terra e in volo, della sperimentazione e della valutazione operativa dei sistemi aeronautici.','https://www.aeronautica.difesa.it/home/noi-siamo-l-am/organizzazione/reparti/',true,'aeronautica')
 on conflict (id) do nothing;
 
 commit;
