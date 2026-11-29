@@ -1,9 +1,9 @@
 # Stato lavori — sito Database Forze dell’Ordine
 
-**Audit:** 29 novembre 2026, 10:52 CET  
+**Audit:** 29 novembre 2026, 10:59 CET  
 **Ramo:** `feat/expansione-sei-corpi`  
 **PR:** [#4 — Espansione sito a sei ambienti istituzionali](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/pull/4)  
-**Head verificato:** `d4e18cba68e0db05aa6b4ffc83196ffe873d6be7`
+**Head verificato:** `dd99466056d369519ca03978b9783920416d1366`
 
 ## Stato del rilascio
 
@@ -15,13 +15,13 @@ La PR è ancora **DRAFT** e non è stata unita. La versione a sei ambienti non �
 - La validazione è applicata alle banche generali, di reparto e veicolo. Le note-fonte segnaposto generiche vengono rifiutate. Il dominio ammesso e la nota specifica non provano da soli che la pagina sostenga la domanda: resta obbligatoria la revisione editoriale individuale.
 - Corretto il login username da `ilike` a `eq`: il carattere `_` non viene più interpretato come wildcard.
 - Catalogo Aeronautica: sostituita una voce generica con **Reparto Sperimentale di Volo**, verificato sulla [pagina ufficiale dei reparti AM](https://www.aeronautica.difesa.it/home/noi-siamo-l-am/organizzazione/reparti/).
-- Le missioni non ricevono più una quarta opzione artificiale. Aggiunto `mission-bank-additions.ts`: sostituisce lo scenario legacy `academy_orientation` in ciascuno dei sei ambienti con tre quesiti distinti e corredati da riferimenti puntuali al D.P.R. 445/2000, artt. 1, 71 e 76. I quesiti riguardano la documentazione amministrativa generale e non attribuiscono poteri operativi o abilitazioni.
-- Aggiunto `mission-bank-additions.test.ts`; il workflow quality gate esegue anche questo test Deno.
+- Le missioni non ricevono più una quarta opzione artificiale. Aggiunto `mission-bank-additions.ts`: sostituisce lo scenario legacy `academy_orientation` in ciascuno dei sei ambienti con tre quesiti distinti e corredati da riferimenti puntuali al D.P.R. 445/2000, artt. 1, 71 e 76. I quesiti riguardano la documentazione amministrativa generale e non attribuiscono poteri operativi o abilitazioni. Il test controlla anche che nessun prompt sia riutilizzato tra Corpi.
+- Aggiunto `mission-bank-additions.test.ts`; il workflow quality gate esegue anche questo test Deno. Il test verifica i sei ambienti, tre quesiti per Corpo, fonti, quattro opzioni, indici validi e unicità globale dei prompt.
 
 ## Workflow sul head verificato
 
-- [App quality gate — run 604](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249759161): **SUCCESS**. Type-check Edge Functions, test Deno delle fonti e delle sei missioni, controlli statici di login, isolamento, banche e UI.
-- [Validate six-corps website — run 247](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249759150): **SUCCESS**. Configurazione dei sei Corpi, sintassi JavaScript inline e type-check Edge Functions.
+- [App quality gate — run 608](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250005675): **SUCCESS**. Include test Deno delle fonti e delle sei missioni, controllo statico del nuovo vincolo di completamento per Corpo, login, isolamento, banche e UI.
+- [Validate six-corps website — run 253](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250005690): **SUCCESS**. Configurazione dei sei Corpi, sintassi JavaScript inline e type-check Edge Functions.
 
 I workflow sono controlli automatici e unit test; non equivalgono a test end-to-end con database di staging e sessioni autenticate reali.
 
@@ -52,9 +52,9 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti e 4 mezzi, ma non sono st
 
 - Migrazione più recente presente nella cronologia di produzione: `20261126072912`. Le migrazioni della PR dal 27 novembre in poi non risultano applicate.
 - Nessun branch Supabase di sviluppo/staging esistente. La creazione era stata quotata **0,01344 USD/ora**; non è stata autorizzata e non è stato creato alcun branch né avviato alcun addebito.
-- RLS attiva su **30/30 tabelle pubbliche**. `FORCE ROW LEVEL SECURITY` non è attivo. Le policy esaminate negano l'accesso diretto anon/authenticated alle tabelle operative e ai cataloghi; i pochi accessi SELECT sono limitati a dati propri o personale autorizzato.
-- Le RPC di completamento esaminate sono `SECURITY DEFINER`, non eseguibili da `anon` o `authenticated`, ed eseguibili da `service_role`. La funzione missioni in produzione accetta ancora soltanto Carabinieri e Finanza; la migrazione della PR estende i sei Corpi.
-- Campione log ultime 24 ore (29 novembre 2026): 72 eventi pgbouncer, 21 PostgreSQL, 10 Edge, 7 Auth e 5 audit Auth; nessuno stato HTTP 4xx/5xx rilevato nel campione. Non sostituisce i test E2E.
+- RLS attiva su **30/30 tabelle pubbliche**. `FORCE ROW LEVEL SECURITY` non è attivo. Le policy esaminate negano l'accesso diretto anon/authenticated alle tabelle operative e ai cataloghi; i pochi accessi SELECT sono limitati a dati propri o personale autorizzato. Gli helper `private.has_branch_access`, `can_manage_branch`, `can_read_branch_staff` e `can_read_profile` filtrano la stessa `service_branch` dell'operatore e richiedono membership attiva.
+- Le RPC di completamento esaminate sono `SECURITY DEFINER`, non eseguibili da `anon` o `authenticated`, ed eseguibili da `service_role`. L'audit ha trovato una chiave univoca legacy su `game_mission_completions(user_id, mission_id)` che impediva a un utente autorizzato in due Corpi di completare lo stesso ID missione in entrambi. Aggiunta migrazione `20261127160000_scope_mission_completion_to_service_branch.sql`: sostituisce il vincolo con `UNIQUE(user_id, service_branch, mission_id)`. La funzione missioni in produzione accetta ancora soltanto Carabinieri e Finanza; la migrazione della PR estende i sei Corpi.
+- Campione log ultime 24 ore (29 novembre 2026): 72 eventi pgbouncer, 21 PostgreSQL, 10 Edge, 7 Auth e 5 audit Auth; nessuno stato HTTP 4xx/5xx rilevato nel campione. Security Advisor performance segnala 16 indici non ancora usati (livello INFO); non rimossi perché cataloghi e funzioni nuove non sono ancora in produzione e non esiste evidenza sufficiente per considerarli superflui. Health Advisor senza rilievi. Non sostituisce i test E2E.
 - Security Advisor: protezione password compromesse disattivata. La lettura dell'organizzazione Supabase ha confermato il piano **Free**. La funzione è disponibile soltanto su **Pro o superiore**: non può essere attivata sul piano attuale e non esiste una sostituzione SQL/client-side sicura. Intervento richiesto all'amministratore: decidere se effettuare l'upgrade a Pro o superiore; dopo l'upgrade aprire **Authentication → Sign In / Providers → Email**, attivare **Prevent use of leaked passwords**, salvare e rieseguire il Security Advisor. Nessun cambio di piano è stato effettuato.
 
 ## Blocchi e prossime attività
