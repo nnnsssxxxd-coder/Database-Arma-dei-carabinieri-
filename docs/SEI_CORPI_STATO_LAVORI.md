@@ -1,9 +1,9 @@
 # Stato lavori — sito Database Forze dell’Ordine
 
-**Audit:** 29 novembre 2026, 10:59 CET  
+**Audit:** 29 novembre 2026, 11:10 CET  
 **Ramo:** `feat/expansione-sei-corpi`  
 **PR:** [#4 — Espansione sito a sei ambienti istituzionali](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/pull/4)  
-**Head verificato:** `dd99466056d369519ca03978b9783920416d1366`
+**Head verificato:** `df2625190794cc91a370d9294963499ff2466885`
 
 ## Stato del rilascio
 
@@ -14,14 +14,20 @@ La PR è ancora **DRAFT** e non è stata unita. La versione a sei ambienti non �
 - Validazione condivisa delle fonti in `supabase/functions/_shared/verified-source.ts`: HTTPS, allowlist di domini istituzionali/normativi e, soltanto per i quiz veicolo, riferimenti accademici e tecnici; rifiuto di credenziali nell'URL, porte non standard e domini lookalike.
 - La validazione è applicata alle banche generali, di reparto e veicolo. Le note-fonte segnaposto generiche vengono rifiutate. Il dominio ammesso e la nota specifica non provano da soli che la pagina sostenga la domanda: resta obbligatoria la revisione editoriale individuale.
 - Corretto il login username da `ilike` a `eq`: il carattere `_` non viene più interpretato come wildcard.
-- Catalogo Aeronautica: sostituita una voce generica con **Reparto Sperimentale di Volo**, verificato sulla [pagina ufficiale dei reparti AM](https://www.aeronautica.difesa.it/home/noi-siamo-l-am/organizzazione/reparti/).
-- Le missioni non ricevono più una quarta opzione artificiale. Aggiunto `mission-bank-additions.ts`: sostituisce lo scenario legacy `academy_orientation` in ciascuno dei sei ambienti con tre quesiti distinti e corredati da riferimenti puntuali al D.P.R. 445/2000, artt. 1, 71 e 76. I quesiti riguardano la documentazione amministrativa generale e non attribuiscono poteri operativi o abilitazioni. Il test controlla anche che nessun prompt sia riutilizzato tra Corpi.
+- Cataloghi: eliminata la voce generica Carabinieri “Reparti per esigenze specifiche”, sostituita dal **Comando Carabinieri per la Tutela Agroalimentare**, dipendente dal CUFAA e documentato dalla [pagina ufficiale Carabinieri](https://www.carabinieri.it/chi-siamo/oggi/organizzazione/tutela-forestale-ambientale-e-agroalimentare).
+- Polizia: le UOPI non sono più presentate come reparto autonomo. La voce è stata ricondotta ai **Reparti Prevenzione Crimine**, nei quali le UOPI risultano incardinate secondo la [fonte ufficiale della Questura di Savona](https://questure.poliziadistato.it/it/Savona/articolo/1036634402b0bff34707464781). La seconda voce è ora l'**Ufficio Prevenzione Generale e Soccorso Pubblico (UPGSP)**, attestato nella [pagina ufficiale della Questura di Napoli](https://questure.poliziadistato.it/it/servizio/orari/5730dc9d14fed007295896).
+- Allineate le denominazioni Esercito, Marina e Aeronautica tra `corps-config.js` e la migrazione SQL. Il 1° Reggimento Granatieri di Sardegna e il 5° Reggimento Artiglieria Terrestre “Superga” sono presenti nel catalogo ufficiale dell'Esercito; la 4ª Brigata AM usa la denominazione completa “Telecomunicazioni e Sistemi per la Difesa Aerea e l’Assistenza al Volo”.
+- Aggiunti controlli CI che confrontano ogni voce inserita dalla migrazione con il catalogo del relativo Corpo e verificano i conteggi 7 Carabinieri + 11 Polizia + 11 Esercito + 11 Marina + 11 Aeronautica.
+- Il catalogo in UI è ora dichiarato esplicitamente **didattico**: elenca reparti, comandi e uffici, non sostituisce l'organigramma ufficiale completo e non attribuisce dipendenze o presenze territoriali non verificate.
+- Le missioni non ricevono più una quarta opzione artificiale. Aggiunto `mission-bank-additions.ts`: sostituisce lo scenario legacy `academy_orientation` in ciascuno dei sei ambienti con tre quesiti distinti e corredati da riferimenti puntuali al D.P.R. 445/2000, artt. 1, 71 e 76. I quesiti riguardano la documentazione amministrativa generale e non attribuiscono poteri operativi o abilitazioni.
 - Aggiunto `mission-bank-additions.test.ts`; il workflow quality gate esegue anche questo test Deno. Il test verifica i sei ambienti, tre quesiti per Corpo, fonti, quattro opzioni, indici validi e unicità globale dei prompt.
+- Corretto un problema di isolamento scoperto nell'audit DB: la vecchia chiave unica `game_mission_completions(user_id, mission_id)` impediva a un utente autorizzato in due Corpi di completare lo stesso ID missione in entrambi. La migrazione `20261127160000_scope_mission_completion_to_service_branch.sql` imposta `UNIQUE(user_id, service_branch, mission_id)`.
 
-## Workflow sul head verificato
+## Workflow
 
-- [App quality gate — run 608](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250005675): **SUCCESS**. Include test Deno delle fonti e delle sei missioni, controllo statico del nuovo vincolo di completamento per Corpo, login, isolamento, banche e UI.
-- [Validate six-corps website — run 253](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250005690): **SUCCESS**. Configurazione dei sei Corpi, sintassi JavaScript inline e type-check Edge Functions.
+- [App quality gate — run 616](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250609391): **SUCCESS** sul codice funzionale corrente. Type-check Edge Functions, test Deno, controlli fonti, login, isolamento, banche, nomi catalogo e UI.
+- [Validate six-corps website — run 268](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46250697077): **SUCCESS** sul head `df262519`, inclusi type-check Edge Functions e parsing JavaScript inline.
+- Il run 615 aveva evidenziato un disallineamento tra nome seed Esercito e configurazione; il nome è stato corretto e il run 616 è passato.
 
 I workflow sono controlli automatici e unit test; non equivalgono a test end-to-end con database di staging e sessioni autenticate reali.
 
@@ -37,7 +43,7 @@ I workflow sono controlli automatici e unit test; non equivalgono a test end-to-
 | Domande reparto | 400 | 1.100 | 0 | 0 | 0 | 0 |
 | Domande veicolo | 400 | 400 | 0 | 0 | 0 | 0 |
 
-Le migrazioni della PR portano ogni Corpo a 11 reparti e 4 mezzi, ma non sono state applicate a produzione.
+Le migrazioni della PR portano ogni Corpo a 11 reparti/articolazioni e 4 mezzi, ma non sono state applicate a produzione.
 
 ### Qualità delle banche già presenti
 
@@ -53,7 +59,7 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti e 4 mezzi, ma non sono st
 - Migrazione più recente presente nella cronologia di produzione: `20261126072912`. Le migrazioni della PR dal 27 novembre in poi non risultano applicate.
 - Nessun branch Supabase di sviluppo/staging esistente. La creazione era stata quotata **0,01344 USD/ora**; non è stata autorizzata e non è stato creato alcun branch né avviato alcun addebito.
 - RLS attiva su **30/30 tabelle pubbliche**. `FORCE ROW LEVEL SECURITY` non è attivo. Le policy esaminate negano l'accesso diretto anon/authenticated alle tabelle operative e ai cataloghi; i pochi accessi SELECT sono limitati a dati propri o personale autorizzato. Gli helper `private.has_branch_access`, `can_manage_branch`, `can_read_branch_staff` e `can_read_profile` filtrano la stessa `service_branch` dell'operatore e richiedono membership attiva.
-- Le RPC di completamento esaminate sono `SECURITY DEFINER`, non eseguibili da `anon` o `authenticated`, ed eseguibili da `service_role`. L'audit ha trovato una chiave univoca legacy su `game_mission_completions(user_id, mission_id)` che impediva a un utente autorizzato in due Corpi di completare lo stesso ID missione in entrambi. Aggiunta migrazione `20261127160000_scope_mission_completion_to_service_branch.sql`: sostituisce il vincolo con `UNIQUE(user_id, service_branch, mission_id)`. La funzione missioni in produzione accetta ancora soltanto Carabinieri e Finanza; la migrazione della PR estende i sei Corpi.
+- Le RPC di completamento esaminate sono `SECURITY DEFINER`, non eseguibili da `anon` o `authenticated`, ed eseguibili da `service_role`. La migrazione missioni risolve la chiave unica cross-Corpo; la funzione missioni in produzione accetta ancora soltanto Carabinieri e Finanza, mentre la migrazione della PR estende i sei Corpi.
 - Campione log ultime 24 ore (29 novembre 2026): 72 eventi pgbouncer, 21 PostgreSQL, 10 Edge, 7 Auth e 5 audit Auth; nessuno stato HTTP 4xx/5xx rilevato nel campione. Security Advisor performance segnala 16 indici non ancora usati (livello INFO); non rimossi perché cataloghi e funzioni nuove non sono ancora in produzione e non esiste evidenza sufficiente per considerarli superflui. Health Advisor senza rilievi. Non sostituisce i test E2E.
 - Security Advisor: protezione password compromesse disattivata. La lettura dell'organizzazione Supabase ha confermato il piano **Free**. La funzione è disponibile soltanto su **Pro o superiore**: non può essere attivata sul piano attuale e non esiste una sostituzione SQL/client-side sicura. Intervento richiesto all'amministratore: decidere se effettuare l'upgrade a Pro o superiore; dopo l'upgrade aprire **Authentication → Sign In / Providers → Email**, attivare **Prevent use of leaked passwords**, salvare e rieseguire il Security Advisor. Nessun cambio di piano è stato effettuato.
 
