@@ -1,4 +1,4 @@
-import { isTrustedQuestionSource } from "./verified-source.ts";
+import { isSpecificQuestionSourceNote, isTrustedQuestionSource } from "./verified-source.ts";
 
 Deno.test("accepts institutional, normative, academic and manufacturer references", () => {
   const trusted = [
