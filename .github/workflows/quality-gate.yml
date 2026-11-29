@@ -546,12 +546,16 @@ jobs:
           const seed=fs.readFileSync('supabase/migrations/20261127110000_seed_verified_service_catalogues.sql','utf8');
           const required=[
             ['Carabinieri Agroalimentare','Comando Carabinieri per la Tutela Agroalimentare'],
-            ['Polizia UOPI','Unità Operative di Primo Intervento'],
+            ['Polizia UOPI grouped','Reparti Prevenzione Crimine e Unità Operative di Primo Intervento'],
+            ['Polizia UPGSP','Ufficio Prevenzione Generale e Soccorso Pubblico (UPGSP)'],
             ['Polizia immigrazione','Uffici Immigrazione'],
             ['Aeronautica 4ª Brigata','4ª Brigata Telecomunicazioni e Sistemi per la Difesa Aerea e l’Assistenza al Volo']
           ];
           for(const [label,name] of required)if(!Object.values(config).some(item=>item.departments.includes(name)))throw new Error('Verified department label missing: '+label);
           if(config.carabinieri.departments.includes('Reparti per esigenze specifiche'))throw new Error('Generic Carabinieri placeholder must not be published');
+          if(config.polizia.departments.includes('Unità Operative di Primo Intervento'))throw new Error('UOPI must not be presented as a separate unit outside the Reparti Prevenzione Crimine');
+          if(!seed.includes("'ps_upgsp'")||seed.includes("'ps_uopi'"))throw new Error('Polizia seed must use the verified UPGSP office and not a standalone UOPI row');
+          if(!seed.includes('1036634402b0bff34707464781')||!seed.includes('5730dc9d14fed007295896'))throw new Error('Polizia UOPI/UPGSP catalogue rows must cite their official Questura sources');
           if(!seed.includes("'cc_agroalimentare'")||seed.includes("'cc_tutela'"))throw new Error('Carabinieri seed must use the verified Agroalimentare command instead of a generic placeholder');
           if(!seed.includes('tutela-forestale-ambientale-e-agroalimentare'))throw new Error('Agroalimentare catalogue entry must cite the official Carabinieri source');
           console.log('PASS: six quiz categories and current institutional department nomenclature match the seeded catalogues');
