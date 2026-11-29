@@ -1,3 +1,5 @@
+import { isSpecificQuestionSourceNote } from "../_shared/verified-source.ts";
+
 export type MissionQuestion = {
   prompt: string;
   options: string[];
@@ -26,17 +28,18 @@ const TRUSTED_MISSION_SOURCE_DOMAINS = new Set([
   "istat.it",
   "inps.it",
   "salute.gov.it",
-  "iss.it",
+  "iss.gov.it",
   "eur-lex.europa.eu",
   "europa.eu"
 ]);
 
 function isInstitutionalMissionSource(source: URL): boolean {
-  const hostname = source.hostname.toLowerCase().replace(/\\.$/, "");
+  const rawHostname = source.hostname.toLowerCase();
+  const hostname = rawHostname.endsWith(".") ? rawHostname.slice(0, -1) : rawHostname;
   if (!hostname || source.username || source.password || source.port) return false;
 
   return [...TRUSTED_MISSION_SOURCE_DOMAINS].some((domain) =>
-    hostname === domain || hostname.endsWith(`.${domain}`)
+    hostname === domain || hostname.endsWith("." + domain)
   ) || hostname.endsWith(".gov.it") || hostname.endsWith(".difesa.it");
 }
 
@@ -49,7 +52,6 @@ export function missionQuestionIsValid(question: MissionQuestion): boolean {
       typeof question.explanation !== "string") return false;
 
   const options = missionOptions(question);
-  const sourceNote = String(question.source_note ?? "").trim();
   let source: URL;
   try {
     source = new URL(String(question.source_url ?? "").trim());
@@ -67,5 +69,5 @@ export function missionQuestionIsValid(question: MissionQuestion): boolean {
     question.explanation.trim().length >= 20 &&
     source.protocol === "https:" &&
     isInstitutionalMissionSource(source) &&
-    sourceNote.length >= 40;
+    isSpecificQuestionSourceNote(question.source_note);
 }
