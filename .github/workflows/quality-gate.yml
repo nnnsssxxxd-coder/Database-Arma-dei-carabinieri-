@@ -40,6 +40,7 @@ jobs:
         run: |
           deno test --no-config --no-lock supabase/functions/game-engine/mission-validation.test.ts
           deno test --no-config --no-lock supabase/functions/_shared/verified-source.test.ts
+          deno test --no-config --no-lock supabase/functions/game-engine/mission-bank-additions.test.ts
       - name: Enforce quiz-specific source trust boundaries
         run: |
           node <<'NODE'
