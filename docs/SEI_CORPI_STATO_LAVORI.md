@@ -1,9 +1,9 @@
 # Stato lavori — sito Database Forze dell’Ordine
 
-**Audit:** 29 novembre 2026, 10:46 CET  
+**Audit:** 29 novembre 2026, 10:52 CET  
 **Ramo:** `feat/expansione-sei-corpi`  
 **PR:** [#4 — Espansione sito a sei ambienti istituzionali](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/pull/4)  
-**Head verificato:** `a681393e8fb754521b9cf0a517f2ce5d3b6a5de8`
+**Head verificato:** `d4e18cba68e0db05aa6b4ffc83196ffe873d6be7`
 
 ## Stato del rilascio
 
@@ -20,8 +20,8 @@ La PR è ancora **DRAFT** e non è stata unita. La versione a sei ambienti non �
 
 ## Workflow sul head verificato
 
-- [App quality gate — run 603](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249621511): **SUCCESS**. Type-check Edge Functions, test Deno delle fonti e delle sei missioni, controlli statici di login, isolamento, banche e UI.
-- [Validate six-corps website — run 246](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249621442): **SUCCESS**. Configurazione dei sei Corpi, sintassi JavaScript inline e type-check Edge Functions.
+- [App quality gate — run 604](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249759161): **SUCCESS**. Type-check Edge Functions, test Deno delle fonti e delle sei missioni, controlli statici di login, isolamento, banche e UI.
+- [Validate six-corps website — run 247](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46249759150): **SUCCESS**. Configurazione dei sei Corpi, sintassi JavaScript inline e type-check Edge Functions.
 
 I workflow sono controlli automatici e unit test; non equivalgono a test end-to-end con database di staging e sessioni autenticate reali.
 
@@ -55,7 +55,7 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti e 4 mezzi, ma non sono st
 - RLS attiva su **30/30 tabelle pubbliche**. `FORCE ROW LEVEL SECURITY` non è attivo. Le policy esaminate negano l'accesso diretto anon/authenticated alle tabelle operative e ai cataloghi; i pochi accessi SELECT sono limitati a dati propri o personale autorizzato.
 - Le RPC di completamento esaminate sono `SECURITY DEFINER`, non eseguibili da `anon` o `authenticated`, ed eseguibili da `service_role`. La funzione missioni in produzione accetta ancora soltanto Carabinieri e Finanza; la migrazione della PR estende i sei Corpi.
 - Campione log ultime 24 ore (29 novembre 2026): 72 eventi pgbouncer, 21 PostgreSQL, 10 Edge, 7 Auth e 5 audit Auth; nessuno stato HTTP 4xx/5xx rilevato nel campione. Non sostituisce i test E2E.
-- Security Advisor: protezione password compromesse disattivata. La funzione Supabase è disponibile **solo su Pro o superiore**. L'amministratore deve verificare il piano e, se Pro+, aprire **Authentication → Sign In / Providers → Email**, attivare **Prevent use of leaked passwords** e salvare. Se il progetto è Free, non è attivabile senza upgrade. Non è stato introdotto un falso controllo client-side.
+- Security Advisor: protezione password compromesse disattivata. La lettura dell'organizzazione Supabase ha confermato il piano **Free**. La funzione è disponibile soltanto su **Pro o superiore**: non può essere attivata sul piano attuale e non esiste una sostituzione SQL/client-side sicura. Intervento richiesto all'amministratore: decidere se effettuare l'upgrade a Pro o superiore; dopo l'upgrade aprire **Authentication → Sign In / Providers → Email**, attivare **Prevent use of leaked passwords**, salvare e rieseguire il Security Advisor. Nessun cambio di piano è stato effettuato.
 
 ## Blocchi e prossime attività
 
