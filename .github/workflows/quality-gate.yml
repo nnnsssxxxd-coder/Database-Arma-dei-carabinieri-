@@ -479,7 +479,7 @@ jobs:
             'isInstitutionalMissionSource(source)',
             'TRUSTED_MISSION_SOURCE_DOMAINS',
             'hostname.endsWith(".gov.it")',
-            'sourceNote.length >= 40'
+            'isSpecificQuestionSourceNote(question.source_note)'
           ]) if(!validation.includes(token)) throw new Error('Mission question integrity guard missing: '+token);
           for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
           if(game.includes('MISSION_FOURTH_DISTRACTOR')||validation.includes('options.push(')) throw new Error('Mission questions must never receive a fabricated fourth option');
@@ -580,7 +580,7 @@ jobs:
           for(const token of ['questions.every(missionQuestionIsValid)','blocked_reason','available,blocked_reason']){
             if(!game.includes(token))throw new Error('Mission source gate missing: '+token);
           }
-          for(const token of ['sourceNote.length >= 40','source.protocol === "https:"','isInstitutionalMissionSource(source)','options.length === 4','Number.isInteger(question.correct_index)']){
+          for(const token of ['isSpecificQuestionSourceNote(question.source_note)','source.protocol === "https:"','isInstitutionalMissionSource(source)','options.length === 4','Number.isInteger(question.correct_index)']){
             if(!missionValidation.includes(token))throw new Error('Mission validation module is missing: '+token);
           }
           for(const token of ['Apri la fonte istituzionale o normativa','Apri la fonte','IN REVISIONE']){
