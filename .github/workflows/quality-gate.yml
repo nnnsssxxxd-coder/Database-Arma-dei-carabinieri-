@@ -40,6 +40,37 @@ jobs:
         run: |
           deno test --no-config --no-lock supabase/functions/game-engine/mission-validation.test.ts
           deno test --no-config --no-lock supabase/functions/_shared/verified-source.test.ts
+      - name: Enforce quiz-specific source trust boundaries
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const general = fs.readFileSync('supabase/functions/quiz-engine/index.ts', 'utf8');
+          const department = fs.readFileSync('supabase/functions/department-engine/index.ts', 'utf8');
+          const missions = fs.readFileSync('supabase/functions/game-engine/mission-validation.ts', 'utf8');
+          const vehicleValidator = department.slice(
+            department.indexOf('function validVehicleQuestionRow'),
+            department.indexOf('function validQuestionRow')
+          );
+          const departmentValidator = department.slice(
+            department.indexOf('function validQuestionRow'),
+            department.indexOf('const DEPT_RANKS_BY_BRANCH')
+          );
+          if (!general.includes('isTrustedQuestionSource(source)') ||
+              general.includes('isTrustedQuestionSource(source, "vehicle")')) {
+            throw new Error('General quiz banks must use institutional/normative sources only');
+          }
+          if (!vehicleValidator.includes('isTrustedQuestionSource(source, "vehicle")')) {
+            throw new Error('Vehicle quizzes must explicitly opt in to academic/manufacturer technical references');
+          }
+          if (!departmentValidator.includes('isTrustedQuestionSource(source)') ||
+              departmentValidator.includes('isTrustedQuestionSource(source, "vehicle")')) {
+            throw new Error('Department quiz banks must use institutional/normative sources only');
+          }
+          if (!missions.includes('isSpecificQuestionSourceNote(question.source_note)')) {
+            throw new Error('Mission source notes must use the shared specificity validator');
+          }
+          console.log('PASS: general/department/mission banks require institutional sources; vehicle banks may use vetted technical references');
+          NODE
       - name: Validate manifest and application shell
         run: |
           node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')); if(!m.name || !m.start_url || !Array.isArray(m.icons) || !m.icons.length) process.exit(1); for(const f of ['index.html','service-worker.js','app-icon.svg']) if(!fs.existsSync(f)) throw new Error('Missing '+f);"
