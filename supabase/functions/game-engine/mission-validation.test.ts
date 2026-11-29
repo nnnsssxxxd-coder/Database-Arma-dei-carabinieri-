@@ -5,17 +5,17 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 const validQuestion: MissionQuestion = {
-  prompt: "Quale documento deve essere acquisito per verificare la discordanza descritta?",
+  prompt: "Quale requisito rende utilizzabile una copia autentica di un atto in luogo dell'originale?",
   options: [
-    "Il documento originale o una copia conforme proveniente dall'ente emittente",
-    "Una fotografia illeggibile priva di riferimenti identificativi",
-    "Un commento informale non verificato di un soggetto estraneo",
-    "Una ricostruzione personale non supportata da atti o registrazioni"
+    "La riproduzione fedele e duratura e, per l'autenticazione, l'attestazione di conformità all'originale",
+    "La sola somiglianza grafica senza attestazione o verifica",
+    "Una dichiarazione orale priva di riscontro documentale",
+    "Una copia modificata per uniformare i dati"
   ],
   correct_index: 0,
-  explanation: "Il riscontro deve provenire da una fonte attendibile e consentire di verificare contenuto, provenienza e integrità del documento.",
-  source_url: "https://www.normattiva.it/",
-  source_note: "Normattiva: repertorio ufficiale per consultare il testo vigente degli atti normativi citati nella scheda."
+  explanation: "L'articolo 18 del D.P.R. 445/2000 disciplina le copie autentiche: la riproduzione deve essere fedele e l'autenticazione attesta la conformità all'originale.",
+  source_url: "https://www.normattiva.it/eli/id/2001/02/20/001G0049/ORIGINAL",
+  source_note: "Normattiva, D.P.R. 28 dicembre 2000, n. 445, art. 18, commi 1–2: copie autentiche, riproduzione fedele e attestazione di conformità all'originale."
 };
 
 Deno.test("accepts only four explicit, distinct and institutionally sourced mission options", () => {
@@ -50,6 +50,7 @@ Deno.test("rejects missing, non-HTTPS, non-institutional or misleading sources",
   assert(!missionQuestionIsValid({ ...validQuestion, source_url: "https://www.normattiva.it:8443/" }), "Non-standard source port must be rejected");
   assert(!missionQuestionIsValid({ ...validQuestion, source_note: "Fonte" }), "Non-specific source note must be rejected");
   assert(!missionQuestionIsValid({ ...validQuestion, source_note: "Fonte istituzionale non descritta." }), "Short source note must be rejected");
+  assert(!missionQuestionIsValid({ ...validQuestion, source_note: "Fonte istituzionale verificabile per questo quesito." }), "Generic long source note must be rejected");
 });
 
 Deno.test("accepts official subdomains and rejects short explanations", () => {
