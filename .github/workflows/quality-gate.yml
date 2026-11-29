@@ -71,6 +71,29 @@ jobs:
           }
           console.log('PASS: general/department/mission banks require institutional sources; vehicle banks may use vetted technical references');
           NODE
+      - name: Prevent cross-department question reuse
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const engine = fs.readFileSync('supabase/functions/department-engine/index.ts', 'utf8');
+          const migration = fs.readFileSync('supabase/migrations/20261127160000_prevent_cross_department_question_reuse.sql', 'utf8');
+          const quiz = fs.readFileSync('supabase/functions/quiz-engine/index.ts', 'utf8');
+          const shared = fs.readFileSync('supabase/functions/_shared/verified-source.ts', 'utf8');
+          if (!engine.includes('db.rpc("department_bank_has_cross_department_duplicates"')) {
+            throw new Error('Department quiz start must reject prompts reused by another department of the same institution');
+          }
+          if (!migration.includes('count(distinct q.department_id) > 1') ||
+              !migration.includes("q.service_branch = p_service_branch") ||
+              !migration.includes('to service_role')) {
+            throw new Error('Cross-department duplicate check must be institution-scoped and server-only');
+          }
+          if (!shared.includes('export function normalizeQuestionPrompt') ||
+              !quiz.includes('normalizeQuestionPrompt(rawPrompt)') ||
+              !engine.includes('normalizeQuestionPrompt(q.prompt)')) {
+            throw new Error('Prompt normalization must be shared by general and department quiz integrity checks');
+          }
+          console.log('PASS: cross-department duplicate guard is branch-scoped and prompt normalization is shared');
+          NODE
       - name: Validate manifest and application shell
         run: |
           node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')); if(!m.name || !m.start_url || !Array.isArray(m.icons) || !m.icons.length) process.exit(1); for(const f of ['index.html','service-worker.js','app-icon.svg']) if(!fs.existsSync(f)) throw new Error('Missing '+f);"
