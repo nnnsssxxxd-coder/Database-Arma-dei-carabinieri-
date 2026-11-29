@@ -543,7 +543,18 @@ jobs:
               throw new Error(branch+' quiz categories do not match the four categories displayed by the site');
             }
           }
-          console.log('PASS: all six quiz engines expose exactly the four categories configured in the website');
+          const seed=fs.readFileSync('supabase/migrations/20261127110000_seed_verified_service_catalogues.sql','utf8');
+          const required=[
+            ['Carabinieri Agroalimentare','Comando Carabinieri per la Tutela Agroalimentare'],
+            ['Polizia UOPI','Unità Operative di Primo Intervento'],
+            ['Polizia immigrazione','Uffici Immigrazione'],
+            ['Aeronautica 4ª Brigata','4ª Brigata Telecomunicazioni e Sistemi per la Difesa Aerea e l’Assistenza al Volo']
+          ];
+          for(const [label,name] of required)if(!Object.values(config).some(item=>item.departments.includes(name)))throw new Error('Verified department label missing: '+label);
+          if(config.carabinieri.departments.includes('Reparti per esigenze specifiche'))throw new Error('Generic Carabinieri placeholder must not be published');
+          if(!seed.includes("'cc_agroalimentare'")||seed.includes("'cc_tutela'"))throw new Error('Carabinieri seed must use the verified Agroalimentare command instead of a generic placeholder');
+          if(!seed.includes('tutela-forestale-ambientale-e-agroalimentare'))throw new Error('Agroalimentare catalogue entry must cite the official Carabinieri source');
+          console.log('PASS: six quiz categories and current institutional department nomenclature match the seeded catalogues');
           NODE
       - name: Validate promotion exam answer explanations
         run: |
