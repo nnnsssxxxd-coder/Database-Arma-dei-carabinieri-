@@ -36,3 +36,13 @@ Deno.test("rejects malformed or non-string source values", () => {
   if (isTrustedQuestionSource(undefined)) throw new Error("Missing source must be rejected");
   if (isTrustedQuestionSource("not a URL")) throw new Error("Malformed source must be rejected");
 });
+
+Deno.test("rejects generic source-note placeholders", () => {
+  const genericNotes = ["Fonte", "Fonte istituzionale", "Fonte normativa", "domanda basata su fonte normativa o istituzionale; formulazione alternativa."];
+  for (const note of genericNotes) {
+    if (isSpecificQuestionSourceNote(note)) throw new Error(`Generic source note accepted: ${note}`);
+  }
+  if (!isSpecificQuestionSourceNote("Normattiva, decreto legislativo 30 aprile 1992, n. 285, articolo 186, comma 1.")) {
+    throw new Error("A specific legal citation should be accepted");
+  }
+});
