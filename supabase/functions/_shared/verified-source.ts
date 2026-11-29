@@ -31,7 +31,8 @@ export function isTrustedQuestionSource(
   if (typeof raw !== "string") return false;
   let source: URL;
   try { source = new URL(raw.trim()); } catch { return false; }
-  const hostname = source.hostname.toLowerCase().replace(/\\.$/, "");
+  const rawHostname = source.hostname.toLowerCase();
+  const hostname = rawHostname.endsWith(".") ? rawHostname.slice(0, -1) : rawHostname;
   if (source.protocol !== "https:" || !hostname || source.username || source.password || source.port) return false;
 
   if (hasTrustedHost(hostname, INSTITUTIONAL_SOURCE_DOMAINS, INSTITUTIONAL_SOURCE_SUFFIXES)) return true;
@@ -45,15 +46,28 @@ export function isSpecificQuestionSourceNote(raw: unknown): boolean {
   if (typeof raw !== "string") return false;
   const note = raw.trim().toLocaleLowerCase("it");
   if (note.length < 40) return false;
-  const genericPatterns = [
-    /^fonte(?:\\s+(?:istituzionale|normativa|ufficiale))?\\s*[.!:]?$/,
-    /^fonte\\s+(?:istituzionale|normativa|ufficiale)\\b/,
-    /formulazione alternativa/,
-    /riferimento generico/,
-    /fonte da verificare/,
-    /fonte non disponibile/,
-    /da completare|placeholder|\\btbd\\b|\\btodo\\b/,
-    /la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento/
+
+  const exactPlaceholders = new Set([
+    "fonte",
+    "fonte istituzionale",
+    "fonte normativa",
+    "fonte ufficiale",
+    "domanda basata su fonte normativa o istituzionale; formulazione alternativa."
+  ]);
+  if (exactPlaceholders.has(note)) return false;
+
+  const genericPhrases = [
+    "fonte istituzionale verificabile per questo quesito",
+    "fonte normativa verificabile per questo quesito",
+    "formulazione alternativa",
+    "riferimento generico",
+    "fonte da verificare",
+    "fonte non disponibile",
+    "da completare",
+    "placeholder",
+    "tbd",
+    "todo",
+    "la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento"
   ];
-  return !genericPatterns.some((pattern) => pattern.test(note));
+  return !genericPhrases.some((phrase) => note.includes(phrase));
 }
