@@ -399,7 +399,7 @@ jobs:
           const patrol=fs.readFileSync('supabase/functions/traffic-control-engine/index.ts','utf8');
           const html=fs.readFileSync('index.html','utf8');
           const patrolMigration=fs.readFileSync('supabase/migrations/20261124173251_count_abandoned_patrol_sessions.sql','utf8');
-          for(const token of ['bankCounts.physics===30','bankCounts.technical===40','bankCounts.regulations===30','seenPrompts.size===100','source_note','duplicate_or_invalid_rows']){
+          for(const token of ['bankCounts.physics===30','bankCounts.technical===40','bankCounts.regulations===30','seenPrompts.size===100','validVehicleQuestionRow(q)','isTrustedQuestionSource(source)','placeholderSourceNote','source_note','duplicate_or_invalid_rows']){
             if(!dept.includes(token))throw new Error('Brevetto bank validation missing: '+token);
           }
           for(const token of ['afterAbandon','completed_count??0)>=10','is("completed_at",null)']){
