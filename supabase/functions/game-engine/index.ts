@@ -30,6 +30,7 @@ const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(url, service, { auth: { persistSession: false } });
 
 import { missionOptions, missionQuestionIsValid, type MissionQuestion } from "./mission-validation.ts";
+import { ADDITIONAL_MISSIONS } from "./mission-bank-additions.ts";
 type MissionScenario={id:string;title:string;scenario:string;questions:MissionQuestion[]};
 const MISSION_BANK:Record<string,MissionScenario[]> = {
  carabinieri:[
@@ -141,6 +142,12 @@ const MISSION_BANK:Record<string,MissionScenario[]> = {
    {prompt:"Come si conclude la simulazione?",options:["Con debriefing, registrazione e analisi delle criticità","Cancellando gli eventi","Senza valutazione"],correct_index:0,explanation:"Il debriefing trasforma l'esercitazione in apprendimento."}]}
  ]
 };
+for (const [branch, scenarios] of Object.entries(ADDITIONAL_MISSIONS)) {
+  if (!MISSION_BANK[branch]) throw new Error("Mission branch not configured: " + branch);
+  const replacementIds = new Set(scenarios.map((scenario) => scenario.id));
+  MISSION_BANK[branch] = MISSION_BANK[branch].filter((scenario) => !replacementIds.has(scenario.id));
+  MISSION_BANK[branch].push(...scenarios);
+}
 function optionOffset(branch:string,missionId:string,questionIndex:number){
  const seed=[...(`${branch}:${missionId}`)].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
  return (seed+questionIndex*3)%4;
