@@ -57,6 +57,16 @@ jobs:
           if(!n) throw new Error('No inline application scripts were checked');
           console.log('Checked '+n+' inline script(s)');
           NODE
+      - name: Validate exact username matching for underscore-safe login
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const login=fs.readFileSync('supabase/functions/username-login/index.ts','utf8');
+          if(!login.includes('.eq("username", username)')) throw new Error('Username lookup must use exact equality');
+          if(login.includes('.ilike("username", username)')) throw new Error('ILIKE treats allowed underscores as wildcards and can make valid usernames ambiguous');
+          if(!login.includes('/^[a-z0-9_-]{3,24}$/')) throw new Error('Username validation must preserve the documented character set');
+          console.log('PASS exact normalized username lookup, including underscores');
+          NODE
       - name: Validate DOM references and login recovery messages
         run: |
           node <<'NODE'
