@@ -282,7 +282,7 @@ jobs:
           const quiz=fs.readFileSync('supabase/functions/quiz-engine/index.ts','utf8');
           const brevetto=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
           const traffic=fs.readFileSync('supabase/functions/traffic-control-engine/index.ts','utf8');
-          const migration=fs.readFileSync('supabase/migrations/20261124190000_vehicle_brevetto_six_attempt_cycle.sql','utf8');
+          const migration=fs.readFileSync('supabase/migrations/20261124190001_vehicle_brevetto_six_attempt_cycle.sql','utf8');
           const build=fs.readFileSync('.github/workflows/android-apk.yml','utf8');
           function ranks(name){
             const match=html.match(new RegExp('const '+name+'=\\[([^\\]]+)\\]'));
@@ -415,7 +415,7 @@ jobs:
           }
           if(!html.includes('length<3'))throw new Error('Patrol UI must keep the final decision hidden until all checks are complete');
           const brevetto=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
-          const cycle=fs.readFileSync('supabase/migrations/20261124190000_vehicle_brevetto_six_attempt_cycle.sql','utf8');
+          const cycle=fs.readFileSync('supabase/migrations/20261124190001_vehicle_brevetto_six_attempt_cycle.sql','utf8');
           if(!brevetto.includes('const cooldownExpired=!!storedCooldown&&Date.parse(storedCooldown)<=Date.now()'))throw new Error('Expired brevetto cooldown must be presented as available in status');
           if(!brevetto.includes('attempts_remaining:Math.max(0,6-completed)'))throw new Error('Brevetto status must return authoritative remaining attempts');
           if(!brevetto.includes('const status=started.cooldown_until?200:'))throw new Error('Cooldown response must preserve its body so the client can render the 12-hour timer');
