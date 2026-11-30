@@ -1,4 +1,4 @@
-import { missionOptions, missionQuestionIsValid, type MissionQuestion } from "./mission-validation.ts";
+import { displayMissionOptions, missionOptions, missionQuestionIsValid, normalizeMissionAnswer, type MissionQuestion } from "./mission-validation.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -57,4 +57,25 @@ Deno.test("accepts official subdomains and rejects short explanations", () => {
   assert(missionQuestionIsValid({ ...validQuestion, source_url: "https://www.normattiva.it/ricerca" }), "Official source subdomains should be accepted");
   assert(missionQuestionIsValid({ ...validQuestion, source_url: "https://www.difesa.it/" }), "Defence institutional sources should be accepted");
   assert(!missionQuestionIsValid({ ...validQuestion, explanation: "Risposta corretta." }), "Short explanation must be rejected");
+});
+
+Deno.test("rotated mission choices preserve the correct answer index for every institution", () => {
+  const branches = ["carabinieri", "finanza", "polizia", "esercito", "marina", "aeronautica"];
+  for (const branch of branches) {
+    for (let questionIndex = 0; questionIndex < 3; questionIndex++) {
+      const displayed = displayMissionOptions(validQuestion, branch, "academy_orientation", questionIndex);
+      assert(displayed.length === 4, branch + " must display exactly four options");
+      assert(new Set(displayed).size === 4, branch + " must preserve four distinct options");
+      assert(
+        [...displayed].sort().join("|") === [...validQuestion.options].sort().join("|"),
+        branch + " must preserve the authored option set"
+      );
+      const displayedCorrectIndex = displayed.indexOf(validQuestion.options[validQuestion.correct_index]);
+      assert(displayedCorrectIndex >= 0, branch + " must display the correct option");
+      assert(
+        normalizeMissionAnswer(displayedCorrectIndex, branch, "academy_orientation", questionIndex) === validQuestion.correct_index,
+        branch + " must map the displayed correct choice back to the authored answer index"
+      );
+    }
+  }
 });
