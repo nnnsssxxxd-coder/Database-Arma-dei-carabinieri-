@@ -518,7 +518,9 @@ jobs:
             'missionOptions, missionQuestionIsValid',
             'Number(a) >= missionOptions(mission.questions[index]).length',
             'const review=mission.questions.map(q=>({prompt:q.prompt,explanation:q.explanation,correct_option:missionOptions(q)[q.correct_index],source_url:q.source_url,source_note:q.source_note}))',
-            'mission_title:mission.title,review'
+            'mission_title:mission.title,review',
+            'displayMissionOptions(question,branch,id,index)',
+            'normalizeMissionAnswer(answer,branch,missionId,index)'
           ]) if(!game.includes(token)) throw new Error('Mission server validation/review missing: '+token);
           for(const token of [
             'return Array.isArray(question?.options) ? [...question.options] : []',
@@ -528,16 +530,19 @@ jobs:
             'isInstitutionalMissionSource(source)',
             'TRUSTED_MISSION_SOURCE_DOMAINS',
             'hostname.endsWith(".gov.it")',
-            'isSpecificQuestionSourceNote(question.source_note)'
+            'isSpecificQuestionSourceNote(question.source_note)',
+            'export function displayMissionOptions',
+            'export function normalizeMissionAnswer',
+            'export function missionOptionOffset'
           ]) if(!validation.includes(token)) throw new Error('Mission question integrity guard missing: '+token);
-          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
+          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected','rotated mission choices preserve the correct answer index for every institution']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
           if(game.includes('MISSION_FOURTH_DISTRACTOR')||validation.includes('options.push(')) throw new Error('Mission questions must never receive a fabricated fourth option');
           const board=html.slice(html.indexOf('async function loadMissionBoard'),html.indexOf('async function refreshPatrolStatus'));
           for(const token of ['Missione superata · ','Risposta corretta: ','button.textContent="Missione completata"','questions.forEach(q=>q.querySelectorAll("input").forEach(input=>input.disabled=true))']) {
             if(!board.includes(token)) throw new Error('Mission result feedback missing: '+token);
           }
           if(board.includes('await loadMissionBoard();')) throw new Error('Mission success must not erase the explanation panel immediately');
-          const missionScope=fs.readFileSync('supabase/migrations/20261127160000_scope_mission_completion_to_service_branch.sql','utf8');
+          const missionScope=fs.readFileSync('supabase/migrations/20261127170000_scope_mission_completion_to_service_branch.sql','utf8');
           for(const token of ['drop constraint if exists game_mission_completions_user_id_mission_id_key','unique (user_id, service_branch, mission_id)','game_mission_completions_user_branch_mission_key']){
             if(!missionScope.includes(token))throw new Error('Mission completion must be unique per user, Corps and mission: '+token);
           }
