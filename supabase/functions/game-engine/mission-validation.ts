@@ -47,6 +47,31 @@ export function missionOptions(question: MissionQuestion): string[] {
   return Array.isArray(question?.options) ? [...question.options] : [];
 }
 
+export function missionOptionOffset(branch: string, missionId: string, questionIndex: number): number {
+  const seed = [...(`${branch}:${missionId}`)].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  return (seed + questionIndex * 3) % 4;
+}
+
+export function displayMissionOptions(
+  question: MissionQuestion,
+  branch: string,
+  missionId: string,
+  questionIndex: number
+): string[] {
+  const options = missionOptions(question);
+  const offset = missionOptionOffset(branch, missionId, questionIndex);
+  return options.map((_, optionIndex) => options[(optionIndex + offset) % options.length]);
+}
+
+export function normalizeMissionAnswer(
+  displayedIndex: number,
+  branch: string,
+  missionId: string,
+  questionIndex: number
+): number {
+  return (displayedIndex + missionOptionOffset(branch, missionId, questionIndex)) % 4;
+}
+
 export function missionQuestionIsValid(question: MissionQuestion): boolean {
   if (!question || typeof question.prompt !== "string" ||
       typeof question.explanation !== "string") return false;
