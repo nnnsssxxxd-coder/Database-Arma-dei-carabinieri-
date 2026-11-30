@@ -21,7 +21,7 @@ La PR è ancora **DRAFT** e non è stata unita. La versione a sei ambienti non �
 - Il catalogo in UI è ora dichiarato esplicitamente **didattico**: elenca reparti, comandi e uffici, non sostituisce l'organigramma ufficiale completo e non attribuisce dipendenze o presenze territoriali non verificate.
 - Le missioni non ricevono più una quarta opzione artificiale. Aggiunto `mission-bank-additions.ts`: sostituisce lo scenario legacy `academy_orientation` in ciascuno dei sei ambienti con tre quesiti distinti e corredati da riferimenti puntuali al D.P.R. 445/2000, artt. 1, 71 e 76. I quesiti riguardano la documentazione amministrativa generale e non attribuiscono poteri operativi o abilitazioni.
 - Aggiunto `mission-bank-additions.test.ts`; il workflow quality gate esegue anche questo test Deno. Il test verifica i sei ambienti, tre quesiti per Corpo, fonti, quattro opzioni, indici validi e unicità globale dei prompt.
-- Corretto un problema di isolamento scoperto nell'audit DB: la vecchia chiave unica `game_mission_completions(user_id, mission_id)` impediva a un utente autorizzato in due Corpi di completare lo stesso ID missione in entrambi. La migrazione `20261127160000_scope_mission_completion_to_service_branch.sql` imposta `UNIQUE(user_id, service_branch, mission_id)`.
+- Corretto un problema di isolamento scoperto nell'audit DB: la vecchia chiave unica `game_mission_completions(user_id, mission_id)` impediva a un utente autorizzato in due Corpi di completare lo stesso ID missione in entrambi. La migrazione `20261127170000_scope_mission_completion_to_service_branch.sql` imposta `UNIQUE(user_id, service_branch, mission_id)`.
 
 ## Workflow
 
@@ -75,3 +75,19 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti/articolazioni e 4 mezzi, 
 7. Solo dopo esito positivo di contenuti, E2E, sicurezza e compatibilità mobile/desktop: applicare le migrazioni approvate, distribuire le Edge Functions, unire la PR, attendere GitHub Pages e verificare il sito pubblico.
 
 **Regola di rilascio:** nessun merge o deploy finché esistono banche incomplete, contenuti non verificati, test falliti o vulnerabilità note.
+
+
+## Aggiornamento tecnico — 30 novembre 2026
+
+**Head di codice prima di questo aggiornamento documentale:** `b0e02cdc6ff78e5500b60b43f756ef838dfbfc8e`.
+
+- Individuata una collisione nei nomi delle migrazioni: due file condividevano la versione `20261127160000`. La migrazione di isolamento del completamento missioni è stata rinominata in `20261127170000_scope_mission_completion_to_service_branch.sql`; la migrazione `20261127160000_prevent_cross_department_question_reuse.sql` conserva la versione 160000.
+- Aggiunto al workflow `quality-gate.yml` un controllo che verifica il formato a 14 cifre e l'unicità di ogni versione SQL, così la stessa regressione viene intercettata prima del merge.
+- Centralizzata in `mission-validation.ts` la rotazione delle quattro opzioni e la conversione dell'indice selezionato. Il server usa ora gli stessi helper per pubblicazione e scoring.
+- Aggiunto un test Deno che prova la corrispondenza tra opzione mostrata e risposta corretta su tutti e sei i Corpi e su tre posizioni di domanda; evita che una rotazione grafica assegni EXP alla risposta sbagliata.
+- Prima delle modifiche, i workflow sul precedente head `a6b2b389` erano entrambi verdi: App quality gate run 619 e Validate six-corps website run 271. I workflow sul nuovo codice devono essere rieseguiti e controllati prima di considerare superata la CI.
+- Lo staging Supabase non è stato creato: non è presente alcun branch di sviluppo e non è stata ricevuta l'autorizzazione al costo orario precedentemente comunicato. Nessuna migrazione o Edge Function è stata applicata a produzione.
+
+### Blocchi invariati
+
+Restano aperti i blocchi di contenuto e sicurezza descritti sopra: 7.100 quesiti quiz mancanti, banche esistenti da revisionare individualmente, 54 quesiti missione legacy non servibili, identità con membership multi-Corpo da risolvere con decisione dell'amministratore, test E2E autenticati in staging e protezione password compromesse non disponibile sul piano Free. Non effettuare merge o deploy finché questi requisiti non sono superati.
