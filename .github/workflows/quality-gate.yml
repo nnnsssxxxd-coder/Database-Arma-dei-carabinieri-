@@ -14,6 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate unique Supabase migration versions
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const files = fs.readdirSync('supabase/migrations').filter(name => name.endsWith('.sql')).sort();
+          const seen = new Map();
+          for (const file of files) {
+            const match = file.match(/^(\\d{14})_[a-z0-9_]+\\.sql$/);
+            if (!match) throw new Error('Invalid Supabase migration filename: ' + file);
+            const version = match[1];
+            if (seen.has(version)) {
+              throw new Error('Duplicate Supabase migration version ' + version + ': ' + seen.get(version) + ' and ' + file);
+            }
+            seen.set(version, file);
+          }
+          if (!seen.has('20261127170000')) {
+            throw new Error('Missing uniquely versioned per-Corps mission-completion migration');
+          }
+          console.log('PASS: ' + files.length + ' SQL migrations have unique 14-digit versions');
+          NODE
       - uses: actions/setup-node@v4
         with:
           node-version: 20
