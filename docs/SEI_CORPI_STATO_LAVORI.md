@@ -79,15 +79,37 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti/articolazioni e 4 mezzi, 
 
 ## Aggiornamento tecnico — 30 novembre 2026
 
-**Head di codice prima di questo aggiornamento documentale:** `b0e02cdc6ff78e5500b60b43f756ef838dfbfc8e`.
+**Head di codice verificato prima di questo aggiornamento documentale:** `b8d126b6e1718e06aad75e71be3befe440a88a1f`.
 
-- Individuata una collisione nei nomi delle migrazioni: due file condividevano la versione `20261127160000`. La migrazione di isolamento del completamento missioni è stata rinominata in `20261127170000_scope_mission_completion_to_service_branch.sql`; la migrazione `20261127160000_prevent_cross_department_question_reuse.sql` conserva la versione 160000.
-- Aggiunto al workflow `quality-gate.yml` un controllo che verifica il formato a 14 cifre e l'unicità di ogni versione SQL, così la stessa regressione viene intercettata prima del merge.
-- Centralizzata in `mission-validation.ts` la rotazione delle quattro opzioni e la conversione dell'indice selezionato. Il server usa ora gli stessi helper per pubblicazione e scoring.
-- Aggiunto un test Deno che prova la corrispondenza tra opzione mostrata e risposta corretta su tutti e sei i Corpi e su tre posizioni di domanda; evita che una rotazione grafica assegni EXP alla risposta sbagliata.
-- Prima delle modifiche, i workflow sul precedente head `a6b2b389` erano entrambi verdi: App quality gate run 619 e Validate six-corps website run 271. I workflow sul nuovo codice devono essere rieseguiti e controllati prima di considerare superata la CI.
-- Lo staging Supabase non è stato creato: non è presente alcun branch di sviluppo e non è stata ricevuta l'autorizzazione al costo orario precedentemente comunicato. Nessuna migrazione o Edge Function è stata applicata a produzione.
+### Correzioni implementate
 
-### Blocchi invariati
+- Individuate e corrette **tre collisioni di versione** nel repository:
+  - `20261124190000_vehicle_brevetto_six_attempt_cycle.sql` → `20261124190001_vehicle_brevetto_six_attempt_cycle.sql`;
+  - `20261124230000_harden_vehicle_brevetto_start_concurrency.sql` → `20261124230100_harden_vehicle_brevetto_start_concurrency.sql`;
+  - `20261127160000_scope_mission_completion_to_service_branch.sql` → `20261127170000_scope_mission_completion_to_service_branch.sql`.
+- Il workflow `quality-gate.yml` controlla ora che tutti i file SQL abbiano un prefisso di 14 cifre e una versione univoca. La prima esecuzione del nuovo controllo ha correttamente intercettato due collisioni storiche aggiuntive; sono state corrette anche quelle.
+- Centralizzata in `mission-validation.ts` la rotazione delle quattro opzioni e la conversione dell'indice selezionato. Il server usa gli stessi helper per visualizzazione e scoring.
+- Aggiunto un test Deno che prova la corrispondenza tra opzione mostrata e risposta corretta su tutti e sei i Corpi e su tre posizioni di domanda.
+- Il primo quality gate dopo il refactoring missioni ha evidenziato un riferimento al vecchio nome della migrazione; il riferimento è stato aggiornato. L'esecuzione più recente sul commit `b8d126b6` è in corso al momento della stesura e va verificata prima di dichiarare la CI superata.
 
-Restano aperti i blocchi di contenuto e sicurezza descritti sopra: 7.100 quesiti quiz mancanti, banche esistenti da revisionare individualmente, 54 quesiti missione legacy non servibili, identità con membership multi-Corpo da risolvere con decisione dell'amministratore, test E2E autenticati in staging e protezione password compromesse non disponibile sul piano Free. Non effettuare merge o deploy finché questi requisiti non sono superati.
+### Nuovo blocco: divergenza della cronologia Supabase
+
+Confronto in sola lettura tra i file del ramo e la cronologia remota Supabase:
+
+| Elemento | Conteggio |
+|---|---:|
+| Migrazioni SQL nel ramo | 61 |
+| Versioni locali univoche | 61 |
+| Migrazioni registrate in produzione | 79 |
+| Versioni locali non registrate in produzione | 40 |
+| Versioni remote assenti nel repository | 58 |
+
+La cronologia locale e quella remota **non sono allineate**. Non è sicuro applicare le migrazioni del ramo o tentare un deploy finché non viene ricostruita una corrispondenza verificabile tra ogni versione già applicata e i file SQL versionati. Il semplice rinominare i file duplicati risolve la collisione locale, ma non risolve la divergenza storica. Nessuna migrazione è stata applicata a produzione.
+
+### Stato staging e blocchi invariati
+
+- Non esistono branch Supabase di sviluppo/staging. La creazione richiede l'autorizzazione al costo già comunicato (**0,01344 USD/ora**); non è stata ricevuta e non è partito alcun addebito.
+- Restano i **7.100 quesiti quiz mancanti**, le banche esistenti da revisionare individualmente, i 54 quesiti missione legacy bloccati, l'identità con membership multi-Corpo da risolvere con decisione dell'amministratore, l'E2E autenticato in staging e la protezione password compromesse non disponibile sul piano Free.
+- La protezione RLS resta attiva sulle 30 tabelle pubbliche esaminate; Security Advisor segnala ancora la protezione password compromesse disattivata. Non sono stati modificati account, password, progressi, piano Supabase o dati di produzione.
+
+**Prossime attività:** verificare i workflow del commit corrente; riconciliare in modo documentato le 79 versioni remote con i file SQL del repository; ottenere il branch di staging autorizzato; proseguire il backfill dei contenuti soltanto con fonti puntuali e revisione editoriale. Nessun merge o deploy finché tali blocchi non sono risolti.
