@@ -29,7 +29,7 @@ const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(url, service, { auth: { persistSession: false } });
 
-import { missionOptions, missionQuestionIsValid, type MissionQuestion } from "./mission-validation.ts";
+import { displayMissionOptions, missionOptions, missionQuestionIsValid, normalizeMissionAnswer, type MissionQuestion } from "./mission-validation.ts";
 import { ADDITIONAL_MISSIONS } from "./mission-bank-additions.ts";
 type MissionScenario={id:string;title:string;scenario:string;questions:MissionQuestion[]};
 const MISSION_BANK:Record<string,MissionScenario[]> = {
@@ -148,16 +148,11 @@ for (const [branch, scenarios] of Object.entries(ADDITIONAL_MISSIONS)) {
   MISSION_BANK[branch] = MISSION_BANK[branch].filter((scenario) => !replacementIds.has(scenario.id));
   MISSION_BANK[branch].push(...scenarios);
 }
-function optionOffset(branch:string,missionId:string,questionIndex:number){
- const seed=[...(`${branch}:${missionId}`)].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
- return (seed+questionIndex*3)%4;
-}
 function publicMissions(branch:string){
  return (MISSION_BANK[branch]??[]).map(({id,title,scenario,questions})=>{
   const available=questions.every(missionQuestionIsValid);
   return {id,title,scenario,available,blocked_reason:available?null:"Fonti istituzionali o normative non ancora associate a ogni domanda.",questions:available?questions.map((question,index)=>{
-   const options=missionOptions(question),offset=optionOffset(branch,id,index);
-   return {prompt:question.prompt,options:options.map((_,optionIndex)=>options[(optionIndex+offset)%options.length])};
+   return {prompt:question.prompt,options:displayMissionOptions(question,branch,id,index)};
   }):[]};
  });
 }
@@ -230,7 +225,7 @@ Deno.serve(async (req: Request) => {
       if (!Array.isArray(answers) || answers.length !== mission.questions.length || answers.some((a: unknown, index: number) => !Number.isInteger(a) || Number(a) < 0 || Number(a) >= missionOptions(mission.questions[index]).length)) {
         return reply(req, { error: "Completa tutte le valutazioni della missione." }, 400);
       }
-      const normalizedAnswers=answers.map((answer:number,index:number)=>(answer+optionOffset(branch,missionId,index))%missionOptions(mission.questions[index]).length);
+      const normalizedAnswers=answers.map((answer:number,index:number)=>normalizeMissionAnswer(answer,branch,missionId,index));
       const score = normalizedAnswers.reduce((sum:number,answer:number,index:number)=>sum+(answer===mission.questions[index].correct_index?1:0),0);
       const review=mission.questions.map(q=>({prompt:q.prompt,explanation:q.explanation,correct_option:missionOptions(q)[q.correct_index],source_url:q.source_url,source_note:q.source_note}));
       if (score !== mission.questions.length) {
