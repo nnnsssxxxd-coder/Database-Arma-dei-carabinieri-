@@ -90,7 +90,7 @@ Le migrazioni della PR portano ogni Corpo a 11 reparti/articolazioni e 4 mezzi, 
 - Il workflow `quality-gate.yml` controlla ora che tutti i file SQL abbiano un prefisso di 14 cifre e una versione univoca. La prima esecuzione del nuovo controllo ha correttamente intercettato due collisioni storiche aggiuntive; sono state corrette anche quelle.
 - Centralizzata in `mission-validation.ts` la rotazione delle quattro opzioni e la conversione dell'indice selezionato. Il server usa gli stessi helper per visualizzazione e scoring.
 - Aggiunto un test Deno che prova la corrispondenza tra opzione mostrata e risposta corretta su tutti e sei i Corpi e su tre posizioni di domanda.
-- Il primo quality gate dopo il refactoring missioni ha evidenziato un riferimento al vecchio nome della migrazione; il riferimento è stato aggiornato. L'esecuzione più recente sul commit `b8d126b6` è in corso al momento della stesura e va verificata prima di dichiarare la CI superata.
+- Il primo quality gate dopo il refactoring missioni ha evidenziato un riferimento al vecchio nome della migrazione; il riferimento è stato aggiornato. Sul commit `f0c396e5` entrambi i workflow sono terminati con esito positivo: [App quality gate run 631](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46391758444) e [Validate six-corps website run 292](https://github.com/nnnsssxxxd-coder/Database-Arma-dei-carabinieri-/actions/runs/46391758460). Tutti i job e gli step risultano `success`, inclusi il controllo delle 61 versioni SQL, type-check Edge Functions, test Deno e parsing JavaScript inline.
 
 ### Nuovo blocco: divergenza della cronologia Supabase
 
