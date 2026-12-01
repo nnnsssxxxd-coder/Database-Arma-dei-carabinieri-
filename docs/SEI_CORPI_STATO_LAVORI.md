@@ -169,3 +169,19 @@ Lo script `supabase/diagnostics/audit-question-banks.sql` è stato eseguito in t
 - La presenza dei campi non certifica che la fonte sostenga il singolo quesito: serve comunque controllo editoriale e verifica del dominio con il validatore Edge.
 
 Il controllo di duplicazione tra banche continua a rilevare 100 gruppi condivisi tra gli 11 reparti Finanza, 97 gruppi tra i mezzi Carabinieri e 95 tra i mezzi Finanza. I relativi blocchi server-side sono quindi necessari e non vanno rimossi per rendere apparentemente disponibili i quiz.
+
+
+## Aggiornamento 1 dicembre 2026 — verifica piano Supabase e staging
+
+- Riesaminata la PR #4: resta aperta e DRAFT; head verificato `60818876fdb2fd978affbea9a0881503500b6b24`. Nessun merge/deploy.
+- Riletta la cronologia Supabase in sola lettura e l'elenco dei branch: nessun branch di sviluppo esistente. Le migrazioni remote sono state elencate senza modificarne il registro.
+- Verificato il costo corrente del branch: **0,01344 USD/ora**. Dopo l'autorizzazione dell'utente è stata richiesta la creazione di `six-corps-staging`, ma Supabase ha risposto `Branching is supported only on the Pro plan or above`. Il branch **non è stato creato** e non è iniziato alcun addebito. Il blocco è il piano **Free**, non una mancanza di conferma del costo.
+- Passaggio amministrativo necessario: effettuare l'upgrade del progetto/organizzazione al piano Pro (o superiore), quindi autorizzare nuovamente la creazione del branch di staging. Non è stato effettuato alcun upgrade.
+- Nuova interrogazione delle sorgenti log disponibili: in questo campione sono comparsi soltanto `pgbouncer_logs` e `postgres_logs`; non è possibile dedurre da questo campione l'esito delle Edge Functions o di Auth.
+- Nessuna migrazione applicata, nessun `migration repair`, nessun deploy Edge Function, nessuna modifica a account, password, membership o progressi personali.
+
+### Prossimo passo sicuro
+1. Sbloccare lo staging con piano Pro e creare un branch isolato; quindi applicare/testare le migrazioni solo sul branch dopo aver ricostruito la cronologia.
+2. Proseguire la revisione e il completamento delle banche quiz: i conteggi e le duplicazioni descritti sopra restano blocchi reali; non generare domande sintetiche o fonti non controllate per raggiungere artificialmente i target.
+3. Risolvere con l'amministratore l'identità istruttore con membership multi-Corpo; nessuna modifica account senza decisione esplicita.
+4. Mantenere la PR DRAFT e il deploy disabilitato finché contenuti, fonti, isolamento, test E2E e verifiche mobile/desktop non risultano tutti conformi.
