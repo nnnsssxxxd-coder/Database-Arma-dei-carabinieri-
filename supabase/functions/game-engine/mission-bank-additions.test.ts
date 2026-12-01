@@ -1,10 +1,10 @@
 import { ADDITIONAL_MISSIONS } from "./mission-bank-additions.ts";
 import { missionQuestionIsValid } from "./mission-validation.ts";
 
-Deno.test("each institution has one complete, sourced administrative-document mission", () => {
-  const expected = ["carabinieri", "finanza", "polizia", "esercito", "marina", "aeronautica"];
+Deno.test("each supported Corps has one complete, sourced administrative-document mission", () => {
+  const expected = ["carabinieri", "finanza"];
   if (Object.keys(ADDITIONAL_MISSIONS).sort().join(",") !== expected.sort().join(",")) {
-    throw new Error("The mission bank must cover exactly the six configured institutions");
+    throw new Error("The mission bank must cover exactly the two configured Corps");
   }
   const allPrompts = new Set<string>();
   for (const branch of expected) {
@@ -22,7 +22,7 @@ Deno.test("each institution has one complete, sourced administrative-document mi
     }
     for (const prompt of prompts) {
       if (allPrompts.has(prompt)) {
-        throw new Error("Mission prompt is reused across institutions: " + prompt);
+        throw new Error("Mission prompt is reused across Corps: " + prompt);
       }
       allPrompts.add(prompt);
     }
