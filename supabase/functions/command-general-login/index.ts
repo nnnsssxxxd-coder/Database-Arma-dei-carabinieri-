@@ -14,7 +14,7 @@ async function resolveCommandAccess(username:string){
    if(ce)throw ce;
    const {data:progressRows,error:ge}=await admin.from("progress").select("service_branch,payload").eq("user_id",existing.user_id);if(ge)throw ge;
    const rankFor=(m: {initial_rank?: number; service_branch: string})=>Math.max(Number(m.initial_rank)||0,Number((progressRows??[]).find(r=>r.service_branch===m.service_branch)?.payload?.rank)||0);
-   const stillEligible=(current??[]).some(m=>rankFor(m)===({carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25} as Record<string,number>)[m.service_branch]);
+   const stillEligible=(current??[]).some(m=>rankFor(m)===({carabinieri:23,finanza:23} as Record<string,number>)[m.service_branch]);
    if(!stillEligible){
     const {error:off}=await admin.from("command_general_admins").update({active:false}).eq("user_id",existing.user_id);if(off)throw off;
     const {error:log}=await admin.from("command_general_audit").insert({actor_id:existing.user_id,actor_username:existing.username,event:"automatic_command_access_revoked",target_user_id:existing.user_id,details:{reason:"highest_rank_no_longer_active"}});if(log)throw log;
