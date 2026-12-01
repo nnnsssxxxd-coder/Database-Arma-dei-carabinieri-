@@ -56,7 +56,146 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "D.P.R. 28 dicembre 2000, n. 445, art. 76, comma 1: conseguenze penali delle dichiarazioni mendaci, della formazione di atti falsi e del loro uso nei casi disciplinati dal testo unico."
       }
     ]
-  }],
+  },
+  {
+    id: "road_incident",
+    title: "Sinistro stradale in area urbana",
+    scenario: "In una strada cittadina si verifica un sinistro con una persona che lamenta lesioni e due veicoli che intralciano parzialmente la circolazione. L'esercitazione riguarda gli obblighi generali e la documentazione della scena.",
+    questions: [
+      {
+        prompt: "Quale obbligo prevede l'articolo 189 del Codice della strada per l'utente coinvolto in un incidente riconducibile al proprio comportamento?",
+        options: [
+          "Allontanarsi dopo aver comunicato il fatto a un conoscente",
+          "Fermarsi e prestare l'assistenza occorrente alle persone eventualmente ferite",
+          "Spostare sempre i veicoli prima di verificare le condizioni delle persone",
+          "Attendere esclusivamente l'arrivo del proprietario della strada"
+        ],
+        correct_index: 1,
+        explanation: "L'articolo 189, comma 1, impone di fermarsi e prestare l'assistenza occorrente a chi abbia eventualmente subito danni alla persona.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=092G0306&atto.dataPubblicazioneGazzetta=1992-05-18&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=22%2F04%2F2026&generaTabId=true&qId=&tabID=&tipoDettaglio=singolavigenza&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 30 aprile 1992, n. 285, art. 189, comma 1: obbligo di fermarsi e prestare l'assistenza occorrente alle persone che abbiano subito danni alla persona."
+      },
+      {
+        prompt: "Come devono comportarsi le persone coinvolte rispetto alla sicurezza e alle tracce dell'incidente?",
+        options: [
+          "Devono ripristinare immediatamente la scena senza valutare la sicurezza",
+          "Devono conservare soltanto le fotografie dei veicoli",
+          "Devono adottare misure per la sicurezza della circolazione e, se compatibile, evitare modifiche dello stato dei luoghi e dispersione delle tracce",
+          "Devono lasciare ogni decisione ai testimoni presenti"
+        ],
+        correct_index: 2,
+        explanation: "L'articolo 189, comma 2, collega la sicurezza della circolazione alla conservazione dello stato dei luoghi e delle tracce, nei limiti della compatibilità con tale esigenza.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=092G0306&atto.dataPubblicazioneGazzetta=1992-05-18&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=22%2F04%2F2026&generaTabId=true&qId=&tabID=&tipoDettaglio=singolavigenza&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 30 aprile 1992, n. 285, art. 189, comma 2: sicurezza della circolazione e conservazione, ove compatibile, dello stato dei luoghi e delle tracce utili."
+      },
+      {
+        prompt: "In un sinistro con soli danni alle cose, quale criterio indica l'articolo 189 per evitare intralci alla circolazione?",
+        options: [
+          "I veicoli devono restare sempre nella posizione iniziale, senza eccezioni",
+          "La circolazione deve essere interrotta fino al giorno successivo",
+          "I conducenti devono attendere una decisione dei testimoni",
+          "Ove possibile, va evitato l'intralcio secondo le disposizioni dell'articolo 161, salvaguardando gli eventuali rilievi urgenti"
+        ],
+        correct_index: 3,
+        explanation: "Il comma 3 disciplina i sinistri con soli danni alle cose e fa salva l'esecuzione, con assoluta urgenza, degli eventuali rilievi necessari.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=092G0306&atto.dataPubblicazioneGazzetta=1992-05-18&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=22%2F04%2F2026&generaTabId=true&qId=&tabID=&tipoDettaglio=singolavigenza&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 30 aprile 1992, n. 285, art. 189, comma 3: evitare per quanto possibile l'intralcio alla circolazione, fatta salva l'esecuzione urgente dei rilievi necessari."
+      }
+    ]
+  },
+  {
+    id: "station_report",
+    title: "Segnalazione di un possibile reato presso una Stazione",
+    scenario: "Un cittadino si presenta presso una Stazione dell'Arma e riferisce fatti che potrebbero integrare una notizia di reato. Le informazioni iniziali sono parziali e devono essere distinte dalle valutazioni ancora da verificare.",
+    questions: [
+      {
+        prompt: "Una volta acquisita una notizia di reato, quale obbligo generale prevede l'articolo 347 del codice di procedura penale per la polizia giudiziaria?",
+        options: [
+          "Riferire senza ritardo al pubblico ministero, per iscritto, gli elementi essenziali del fatto e gli elementi raccolti",
+          "Attendere sempre la conclusione di ogni accertamento prima di informare il pubblico ministero",
+          "Comunicare il fatto soltanto all'amministrazione comunale",
+          "Pubblicare una sintesi della segnalazione per raccogliere commenti"
+        ],
+        correct_index: 0,
+        explanation: "L'articolo 347, comma 1, stabilisce che la polizia giudiziaria riferisca senza ritardo al pubblico ministero gli elementi essenziali, le fonti di prova e le attività compiute.",
+        source_url: "https://www.normattiva.it/eli/id/1988/10/24/088G0492/CONSOLIDATED/",
+        source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, comma 1: comunicazione senza ritardo al pubblico ministero degli elementi essenziali, delle fonti di prova e delle attività svolte."
+      },
+      {
+        prompt: "Quali elementi devono accompagnare la comunicazione scritta al pubblico ministero ai sensi dell'articolo 347, comma 1?",
+        options: [
+          "Soltanto il nome della persona indicata dal segnalante",
+          "Gli elementi essenziali del fatto, le fonti di prova, le attività compiute e la relativa documentazione",
+          "Una valutazione definitiva della responsabilità penale",
+          "Esclusivamente una descrizione informale priva di allegati"
+        ],
+        correct_index: 1,
+        explanation: "La norma richiede gli elementi essenziali del fatto, le fonti di prova e le attività compiute, con trasmissione della relativa documentazione.",
+        source_url: "https://www.normattiva.it/eli/id/1988/10/24/088G0492/CONSOLIDATED/",
+        source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, comma 1: contenuti essenziali e documentazione della comunicazione della notizia di reato."
+      },
+      {
+        prompt: "Come devono essere trattate le informazioni riferite dal cittadino nella prima fase di acquisizione?",
+        options: [
+          "Come fatti già definitivamente accertati",
+          "Come elementi da omettere se non sono accompagnati da una registrazione video",
+          "Come dichiarazioni da documentare e distinguere dagli accertamenti direttamente svolti",
+          "Come conclusioni giuridiche vincolanti per il pubblico ministero"
+        ],
+        correct_index: 2,
+        explanation: "La corretta documentazione distingue la fonte dichiarativa dai riscontri e dalle attività direttamente compiute, evitando di trasformare un'ipotesi in un fatto accertato.",
+        source_url: "https://www.normattiva.it/eli/id/1988/10/24/088G0492/CONSOLIDATED/",
+        source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, commi 1 e 2: indicazione delle fonti di prova e delle persone in grado di riferire circostanze rilevanti."
+      }
+    ]
+  },
+  {
+    id: "territorial_presence",
+    title: "Segnalazioni in un quartiere commerciale",
+    scenario: "In un quartiere con negozi, fermate del trasporto pubblico e abitazioni vengono segnalati episodi ripetuti di danneggiamento. L'esercitazione riguarda il ruolo generale dell'organizzazione territoriale e la raccolta ordinata delle informazioni.",
+    questions: [
+      {
+        prompt: "Quale responsabilità è attribuita direttamente alle Stazioni dell'Arma nell'organizzazione territoriale?",
+        options: [
+          "La direzione di tutti gli uffici giudiziari della provincia",
+          "La responsabilità diretta del controllo del territorio e delle connesse attività istituzionali",
+          "La gestione delle autorizzazioni commerciali comunali",
+          "La sostituzione delle competenze di ogni altra amministrazione"
+        ],
+        correct_index: 1,
+        explanation: "La pagina istituzionale dell'Arma descrive le Stazioni come presidi di base cui compete la responsabilità diretta del controllo del territorio e delle attività istituzionali connesse.",
+        source_url: "https://www.carabinieri.it/chi-siamo/oggi/organizzazione/territoriale",
+        source_note: "Arma dei Carabinieri, Organizzazione territoriale: ruolo delle Stazioni e delle Tenenze nel controllo del territorio e nelle attività istituzionali di competenza."
+      },
+      {
+        prompt: "Quale funzione svolgono i Comandi Provinciali secondo la descrizione istituzionale dell'organizzazione territoriale?",
+        options: [
+          "Rilasciano direttamente tutte le licenze commerciali del territorio",
+          "Gestiscono esclusivamente l'addestramento nazionale",
+          "Curano l'analisi e il raccordo delle attività di competenza nella provincia",
+          "Sostituiscono le autorità giudiziarie nelle decisioni processuali"
+        ],
+        correct_index: 2,
+        explanation: "La descrizione istituzionale attribuisce ai Comandi Provinciali responsabilità di analisi e raccordo delle attività di competenza nella provincia.",
+        source_url: "https://www.carabinieri.it/chi-siamo/oggi/organizzazione/territoriale",
+        source_note: "Arma dei Carabinieri, Organizzazione territoriale: responsabilità dei Comandi Provinciali nell'analisi e nel raccordo delle attività provinciali."
+      },
+      {
+        prompt: "Quale servizio è indicato dall'Arma come garantito dai Nuclei Operativi e Radiomobili?",
+        options: [
+          "Il rilascio delle certificazioni tributarie",
+          "La gestione degli orari di apertura degli esercizi pubblici",
+          "Il coordinamento dei tribunali locali",
+          "Il pronto intervento nell'arco delle 24 ore"
+        ],
+        correct_index: 3,
+        explanation: "La pagina ufficiale dell'organizzazione territoriale indica che i Nuclei Operativi e Radiomobili garantiscono il pronto intervento nelle 24 ore.",
+        source_url: "https://www.carabinieri.it/chi-siamo/oggi/organizzazione/territoriale",
+        source_note: "Arma dei Carabinieri, Organizzazione territoriale: funzione dei Nuclei Operativi e Radiomobili nel garantire il pronto intervento nelle 24 ore."
+      }
+    ]
+  }
+  ],
   finanza: [{
     id: "academy_orientation",
     title: "Dichiarazioni sostitutive e controlli amministrativi",
@@ -102,6 +241,145 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "D.P.R. 28 dicembre 2000, n. 445, art. 76, comma 2: equiparazione dell'esibizione di un atto con dati non più veritieri all'uso di atto falso."
       }
     ]
-  }],
+  },
+  {
+    id: "retail_documentation",
+    title: "Verifica documentale in un esercizio commerciale",
+    scenario: "Durante un controllo didattico in un negozio aperto al pubblico viene chiesto di distinguere la disciplina della fatturazione dalle operazioni per le quali il testo IVA prevede regole particolari per il commercio al minuto.",
+    questions: [
+      {
+        prompt: "Secondo l'articolo 22 del D.P.R. 633/1972, quando non è obbligatoria la fattura per le cessioni di beni effettuate da commercianti al minuto nei locali aperti al pubblico?",
+        options: [
+          "In ogni cessione, anche quando il cliente richiede tempestivamente la fattura",
+          "Soltanto per le vendite effettuate a soggetti residenti all'estero",
+          "Quando la fattura non è richiesta dal cliente non oltre il momento di effettuazione dell'operazione",
+          "Soltanto quando il pagamento avviene in contanti"
+        ],
+        correct_index: 2,
+        explanation: "L'articolo 22 prevede l'esonero dall'obbligo di fattura per le cessioni al minuto indicate, salvo che il cliente la richieda non oltre il momento di effettuazione dell'operazione.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: disciplina dell'obbligo di fatturazione per il commercio al minuto e delle ipotesi in cui il cliente richiede la fattura."
+      },
+      {
+        prompt: "Se il cliente richiede la fattura non oltre il momento di effettuazione della vendita al minuto, quale regola si applica?",
+        options: [
+          "La fattura deve essere emessa secondo la disciplina prevista, nonostante la regola generale di esonero per la vendita al minuto",
+          "La richiesta del cliente è sempre irrilevante",
+          "Il negoziante può sostituire la fattura con una dichiarazione verbale",
+          "La fattura può essere emessa soltanto dopo un'autorizzazione del Comune"
+        ],
+        correct_index: 0,
+        explanation: "La previsione dell'articolo 22 fa salva la richiesta del cliente presentata entro il momento indicato dalla norma.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: la fattura per le cessioni al minuto è dovuta quando richiesta dal cliente non oltre il momento di effettuazione dell'operazione."
+      },
+      {
+        prompt: "La regola dell'articolo 22 costituisce un esonero generalizzato da ogni obbligo documentale per qualsiasi attività economica?",
+        options: [
+          "Sì, per qualunque operazione svolta da qualsiasi impresa",
+          "No, riguarda le categorie di operazioni elencate dalla norma e resta soggetta alle condizioni previste",
+          "Sì, purché il pagamento sia elettronico",
+          "No, perché l'articolo 22 disciplina soltanto le esportazioni"
+        ],
+        correct_index: 1,
+        explanation: "L'articolo 22 elenca specifiche cessioni e prestazioni e non introduce un'esenzione universale per tutte le operazioni economiche.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: ambito circoscritto delle operazioni di commercio al minuto e delle attività assimilate."
+      }
+    ]
+  },
+  {
+    id: "economic_financial_scope",
+    title: "Scostamento nei registri di un'impresa",
+    scenario: "In una sede aziendale viene segnalata una differenza tra un riepilogo interno e alcuni documenti contabili. L'esercitazione riguarda la competenza generale economico-finanziaria della Guardia di Finanza e la necessità di fondare ogni valutazione su riscontri.",
+    questions: [
+      {
+        prompt: "Quale competenza generale attribuisce al Corpo della Guardia di Finanza l'articolo 1 del D.Lgs. 68/2001?",
+        options: [
+          "La gestione ordinaria dei bilanci di tutte le imprese private",
+          "La competenza generale in materia economica e finanziaria, sulla base delle prerogative conferite dalla legge",
+          "Il rilascio delle autorizzazioni commerciali comunali",
+          "La sostituzione degli organi di amministrazione delle società"
+        ],
+        correct_index: 1,
+        explanation: "L'articolo 1 definisce la Guardia di Finanza forza di polizia ad ordinamento militare con competenza generale economico-finanziaria fondata sulle prerogative di legge.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=001G0124&atto.dataPubblicazioneGazzetta=2001-03-26&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=&generaTabId=true&qId=&tabID=&tipoDettaglio=vigente&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1: natura della Guardia di Finanza e competenza generale in materia economica e finanziaria secondo le prerogative conferite dalla legge."
+      },
+      {
+        prompt: "A quale finalità di interesse pubblico è collegato l'esercizio delle funzioni di polizia economica e finanziaria richiamato dal D.Lgs. 68/2001?",
+        options: [
+          "Alla tutela esclusiva dei patrimoni privati dei soci",
+          "Alla gestione delle controversie commerciali tra imprese",
+          "Alla tutela del bilancio dello Stato e dell'Unione europea",
+          "Alla definizione dei prezzi al dettaglio"
+        ],
+        correct_index: 2,
+        explanation: "Il decreto richiama l'esercizio delle funzioni di polizia economica e finanziaria a tutela del bilancio dello Stato e dell'Unione europea.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=001G0124&atto.dataPubblicazioneGazzetta=2001-03-26&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=&generaTabId=true&qId=&tabID=&tipoDettaglio=vigente&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 19 marzo 2001, n. 68, premesse e art. 1: funzioni di polizia economica e finanziaria dirette alla tutela del bilancio dello Stato e dell'Unione europea."
+      },
+      {
+        prompt: "Uno scostamento tra un riepilogo interno e i documenti contabili consente da solo di concludere che sia stata commessa una violazione?",
+        options: [
+          "Sì, ogni differenza contabile dimostra automaticamente un illecito",
+          "Sì, se il dato è stato segnalato da un dipendente",
+          "No, lo scostamento deve essere approfondito con riscontri e valutato nell'ambito delle competenze previste dalla legge",
+          "No, perché i documenti contabili non possono essere oggetto di verifica"
+        ],
+        correct_index: 2,
+        explanation: "Una differenza documentale è un elemento da verificare e non una prova conclusiva autonoma; le valutazioni devono fondarsi su riscontri e presupposti giuridici.",
+        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=001G0124&atto.dataPubblicazioneGazzetta=2001-03-26&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=&generaTabId=true&qId=&tabID=&tipoDettaglio=vigente&title=lbl.dettaglioAtto",
+        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1: competenza economico-finanziaria esercitata sulla base delle prerogative conferite dalla legge; una difformità non equivale da sola a illecito accertato."
+      }
+    ]
+  },
+  {
+    id: "port_assistance",
+    title: "Segnalazione in un'area portuale",
+    scenario: "In prossimità di un porto viene segnalata una situazione che richiede assistenza e una comunicazione agli organi competenti. L'esercitazione riguarda i compiti generali di vigilanza marittima e supporto, senza simulare procedure di soccorso riservate.",
+    questions: [
+      {
+        prompt: "Quale attività marittima è espressamente compresa tra i compiti indicati dall'articolo 1 della legge 189/1959 per la Guardia di Finanza?",
+        options: [
+          "La gestione amministrativa di tutti i porti commerciali",
+          "La vigilanza in mare per fini di polizia finanziaria",
+          "Il rilascio delle patenti nautiche da diporto",
+          "La direzione generale del traffico mercantile"
+        ],
+        correct_index: 1,
+        explanation: "L'articolo 1 della legge 189/1959 include la vigilanza in mare per fini di polizia finanziaria tra i compiti del Corpo.",
+        source_url: "https://www.normattiva.it/eli/id/1959/04/24/059U0189/CONSOLIDATED/20260425",
+        source_note: "Legge 23 aprile 1959, n. 189, art. 1: vigilanza in mare per fini di polizia finanziaria tra i compiti istituzionali della Guardia di Finanza."
+      },
+      {
+        prompt: "Quali ulteriori attività marittime sono menzionate dall'articolo 1 della legge 189/1959?",
+        options: [
+          "Polizia marittima, assistenza e segnalazione, nei termini previsti dalla norma",
+          "Controllo esclusivo dei registri delle navi da diporto",
+          "Gestione delle concessioni demaniali portuali",
+          "Certificazione tecnica di tutte le imbarcazioni"
+        ],
+        correct_index: 0,
+        explanation: "La disposizione contempla anche il concorso a servizi di polizia marittima, assistenza e segnalazione.",
+        source_url: "https://www.normattiva.it/eli/id/1959/04/24/059U0189/CONSOLIDATED/20260425",
+        source_note: "Legge 23 aprile 1959, n. 189, art. 1: concorso ai servizi di polizia marittima, assistenza e segnalazione."
+      },
+      {
+        prompt: "In una segnalazione portuale didattica, quale impostazione è coerente con i compiti generali di assistenza e segnalazione indicati dalla legge?",
+        options: [
+          "Attribuire immediatamente una responsabilità senza verifiche",
+          "Diffondere pubblicamente i dati personali dei presenti",
+          "Ignorare la segnalazione se non riguarda un'imbarcazione commerciale",
+          "Registrare gli elementi osservati e attivare i canali competenti senza formulare conclusioni non supportate"
+        ],
+        correct_index: 3,
+        explanation: "La registrazione oggettiva degli elementi e l'attivazione dei canali competenti sono coerenti con una gestione documentata della segnalazione.",
+        source_url: "https://www.normattiva.it/eli/id/1959/04/24/059U0189/CONSOLIDATED/20260425",
+        source_note: "Legge 23 aprile 1959, n. 189, art. 1: concorso a servizi di assistenza e segnalazione nell'ambito delle funzioni marittime attribuite al Corpo."
+      }
+    ]
+  }
+  ],
 
 };
