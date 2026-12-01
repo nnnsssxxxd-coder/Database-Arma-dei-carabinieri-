@@ -185,3 +185,19 @@ Il controllo di duplicazione tra banche continua a rilevare 100 gruppi condivisi
 2. Proseguire la revisione e il completamento delle banche quiz: i conteggi e le duplicazioni descritti sopra restano blocchi reali; non generare domande sintetiche o fonti non controllate per raggiungere artificialmente i target.
 3. Risolvere con l'amministratore l'identità istruttore con membership multi-Corpo; nessuna modifica account senza decisione esplicita.
 4. Mantenere la PR DRAFT e il deploy disabilitato finché contenuti, fonti, isolamento, test E2E e verifiche mobile/desktop non risultano tutti conformi.
+
+
+## Aggiornamento 1 dicembre 2026 — controllo successivo su schema live e CI
+
+- Head corrente PR #4 verificato: `1515349cf657f0f536c1528e12a4f0118e88ad1d`; PR aperta, non unita, DRAFT. I workflow associati a questo esatto SHA risultano entrambi verdi: Validate six-corps website run 301 e App quality gate run 640.
+- Riesaminato il progetto Supabase `rwjrchcorlcvdqzvyafg`: stato ACTIVE_HEALTHY, PostgreSQL 17.11.0.018. L'elenco branch restituisce soltanto `main` predefinito; non risulta creato il branch `six-corps-staging` richiesto per E2E.
+- Nuova verifica diretta in sola lettura delle constraint live: `profiles.service_branch`, `progress.service_branch` e `quiz_questions.service_branch` ammettono ancora esclusivamente `carabinieri` e `finanza`. Ciò conferma che il database di produzione non è ancora compatibile con i sei Corpi: non va distribuito il codice che li abilita prima delle migrazioni additive e dei test isolati.
+- La cronologia migrazioni live restituisce le versioni fino a `20261126072912`; le migrazioni della PR restano non applicate. Non ho eseguito DDL, DML, migration repair, db push o deploy.
+- Il progetto resta sul piano che non consente branching (il tentativo autorizzato in precedenza è stato rifiutato con il messaggio Pro-only). Nessun upgrade o addebito effettuato.
+- I controlli verdi CI verificano il codice e gli invarianti statici, ma non dimostrano la compatibilità dello schema live né sostituiscono E2E autenticati. La PR resta DRAFT.
+
+### Azione amministrativa indispensabile
+Per poter continuare con verifiche E2E reali occorre che l'amministratore porti il progetto/organizzazione a un piano che supporti Supabase Branching (Pro o superiore). Non è stata avviata alcuna spesa. Dopo l'upgrade servirà creare il branch isolato; solo lì potremo ricostruire e provare la sequenza di migrazioni prima di ogni intervento in produzione.
+
+### Stato contenuti e decisione di rilascio
+Restano validi i blocchi di completezza e qualità già riportati: 7.100 quesiti mancanti per gli obiettivi dichiarati, prompt duplicati tra reparti/mezzi, copertura delle fonti insufficiente e scenari missione legacy non validati. Non sono stati aggiunti quesiti sintetici o attribuite qualifiche ufficiali a percorsi didattici. Nessun merge, deploy Pages o modifica a identità/progressi.
