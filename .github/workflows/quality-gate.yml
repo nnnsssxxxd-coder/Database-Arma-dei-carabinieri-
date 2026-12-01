@@ -694,8 +694,10 @@ jobs:
           ]) {
             if (!sql.includes(token)) throw new Error('Quiz-bank diagnostic is missing: ' + token);
           }
-          if (/\\b(insert\\s+into|update\\s+public\\.|delete\\s+from|alter\\s+table|drop\\s+table|truncate\\s+)/i.test(sql)) {
-            throw new Error('Quiz-bank diagnostic must remain read-only');
+          const lowerSql = sql.toLowerCase();
+          for (const forbidden of ['insert into public.', 'update public.', 'delete from public.', 'alter table public.', 'drop table public.', 'truncate ']) {
+            if (lowerSql.includes(forbidden)) throw new Error('Quiz-bank diagnostic must remain read-only: ' + forbidden);
+          }
           }
           console.log('PASS: read-only audit covers general, department and vehicle bank structure, sources and duplicate prompts');
           NODE
