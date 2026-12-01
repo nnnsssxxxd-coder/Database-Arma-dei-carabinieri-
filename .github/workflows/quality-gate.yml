@@ -698,6 +698,5 @@ jobs:
           for (const forbidden of ['insert into public.', 'update public.', 'delete from public.', 'alter table public.', 'drop table public.', 'truncate ']) {
             if (lowerSql.includes(forbidden)) throw new Error('Quiz-bank diagnostic must remain read-only: ' + forbidden);
           }
-          }
           console.log('PASS: read-only audit covers general, department and vehicle bank structure, sources and duplicate prompts');
           NODE
