@@ -468,7 +468,7 @@ jobs:
             if(!source.includes(branch+':'+max))throw new Error(name+' has an inconsistent maximum rank for '+branch);
           }
           const login=sources['command login'];
-          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for all six institutions');
+          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for both Corps');
           console.log('PASS two rank ladders, 22 units, 8 qualification paths and consistent zero-based maximum-rank access');
           NODE
       - name: Validate hardened patrol and brevetto safeguards
