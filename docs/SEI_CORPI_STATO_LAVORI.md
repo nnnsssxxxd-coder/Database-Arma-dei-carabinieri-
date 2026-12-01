@@ -271,3 +271,12 @@ Aggiunte **18 domande nuove** in 6 scenari (3 domande ciascuno), tre scenari per
 I quesiti usano quattro alternative distinte, risposta corretta indicizzata, spiegazione e riferimento puntuale a fonti istituzionali/normative (Normattiva, Arma dei Carabinieri e Dipartimento della Giustizia Tributaria). Sono stati aggiornati i test della banca missioni per richiedere quattro scenari sorgente per ciascuno dei due Corpi e per impedire il riuso dei prompt tra Corpi.
 
 Questo è il primo lotto, non il completamento del target: le 18 domande sono nel codice e non sono state inserite nel database di produzione. La validazione CI dei commit più recenti è in corso; conteggiarle come definitivamente accettate soltanto dopo esito positivo dei test.
+
+
+### Esito CI del lotto scenari — 1 dicembre 2026
+
+Sul commit 29454540f525fa3d898508ec49179f60d3d2ee8d sono terminati con esito **SUCCESS**:
+- Validate two-Corps website: run 46746403051.
+- App quality gate: run 46746402992.
+
+Sono passati anche i test di validazione delle fonti delle domande, unicità dei prompt tra Corpi, isolamento dei branch, correttezza delle risposte delle missioni e tracciabilità delle fonti per domanda. Il commit successivo 8ce89d98260c50325cd60270fc7bb8d764baa0e8 ha aggiornato soltanto la documentazione della prima tranche.
