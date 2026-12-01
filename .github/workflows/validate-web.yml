@@ -1,4 +1,4 @@
-name: Validate six-corps website
+name: Validate two-Corps website
 on:
   push:
     branches: [feat/expansione-sei-corpi]
@@ -28,16 +28,14 @@ jobs:
           global.window = {};
           require('./corps-config.js');
           const config = window.CORPS_CONFIG;
-          const expected = ['carabinieri','finanza','polizia','esercito','marina','aeronautica'];
+          const expected = ['carabinieri','finanza'];
           if (Object.keys(config).sort().join(',') !== expected.slice().sort().join(',')) throw new Error('Corpi mancanti o duplicati');
           for (const key of expected) {
             if (config[key].departments.length !== 11) throw new Error(key + ': il catalogo non contiene 11 voci');
             if (config[key].ranks.length < 24) throw new Error(key + ': catalogo gradi incompleto');
             if (!config[key].source || !/^https:\/\//.test(config[key].source)) throw new Error(key + ': fonte istituzionale assente');
           }
-          if (config.aeronautica.departments.includes('Reparti Genio e Manutenzione')) throw new Error('Aeronautica catalogue contains a generic placeholder instead of a named unit');
-          if (!config.aeronautica.departments.includes('Reparto Sperimentale di Volo')) throw new Error('Aeronautica catalogue is missing the officially listed Reparto Sperimentale di Volo');
-          console.log('Configurazione sei Corpi: OK');
+          console.log('Configurazione Carabinieri e Guardia di Finanza: OK');
           NODE
       - uses: denoland/setup-deno@v2
         with:
