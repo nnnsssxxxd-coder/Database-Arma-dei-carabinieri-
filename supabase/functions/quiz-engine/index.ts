@@ -57,17 +57,17 @@ Deno.serve(async(req)=>{
   if(profileError)return reply(req,{error:"Impossibile verificare il profilo."},500);
   if(!profile?.active||profile.deleted)return reply(req,{error:"Account non attivo"},403);
   const requestedBranch=String((await req.clone().json().catch(()=>({}))).service_branch??"");
-  const branch=["carabinieri","finanza","polizia","esercito","marina","aeronautica"].includes(requestedBranch)?requestedBranch:null;
+  const branch=["carabinieri","finanza"].includes(requestedBranch)?requestedBranch:null;
   if(!branch)return reply(req,{error:"Corpo selezionato non valido."},400);
   const {data:membership,error:membershipError}=await db.from("profile_memberships").select("initial_rank").eq("user_id",user.id).eq("service_branch",branch).eq("active",true).maybeSingle();
   if(membershipError)return reply(req,{error:"Impossibile verificare l'abilitazione al Corpo."},500);
   if(!membership)return reply(req,{error:"Non sei abilitato per questo Corpo."},403);
   const body=await req.json();
-  const CATEGORY_BY_BRANCH:Record<string,string[]>={carabinieri:["Arma e ordinamento","Costituzione e istituzioni","Diritto penale e procedura","Sicurezza e procedure di servizio"],finanza:["Ordinamento e compiti","Diritto tributario","Dogane e monopoli","Polizia economico-finanziaria"],polizia:["Ordinamento e servizi di polizia","Diritto penale e procedura","Sicurezza pubblica","Normativa amministrativa e circolazione"],esercito:["Ordinamento militare","Storia e organizzazione","Addestramento e sicurezza","Logistica e supporto"],marina:["Ordinamento militare navale","Organizzazione della Marina","Sicurezza e navigazione","Diritto marittimo e tutela ambientale"],aeronautica:["Ordinamento militare aeronautico","Organizzazione dell’Aeronautica","Sicurezza aeronautica","Meteorologia e principi del volo"]};
+  const CATEGORY_BY_BRANCH:Record<string,string[]>={carabinieri:["Arma e ordinamento","Costituzione e istituzioni","Diritto penale e procedura","Sicurezza e procedure di servizio"],finanza:["Ordinamento e compiti","Diritto tributario","Dogane e monopoli","Polizia economico-finanziaria"]};
   const allowed=CATEGORY_BY_BRANCH[branch]??[];
   const category=String(body.category??"Tutte le materie");
   if(category!=="Tutte le materie"&&!allowed.includes(category))return reply(req,{error:"Materia non valida per il Corpo selezionato."},400);
-  const maxRank=({carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25} as Record<string,number>)[branch]??23;
+  const maxRank=({carabinieri:23,finanza:23} as Record<string,number>)[branch]??23;
   if(body.action==="rank_exam_start"){
    const {data:row,error:progressError}=await db.from("progress").select("payload").eq("user_id",user.id).eq("service_branch",branch).maybeSingle();
    const {data:prof,error:rankError}=await db.from("profile_memberships").select("initial_rank").eq("user_id",user.id).eq("service_branch",branch).maybeSingle();
