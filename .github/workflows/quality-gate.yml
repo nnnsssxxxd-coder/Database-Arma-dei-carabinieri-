@@ -535,7 +535,7 @@ jobs:
             'export function normalizeMissionAnswer',
             'export function missionOptionOffset'
           ]) if(!validation.includes(token)) throw new Error('Mission question integrity guard missing: '+token);
-          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected','rotated mission choices preserve the correct answer index for every institution']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
+          for(const token of ['does not invent a fourth option','rejects duplicated options','rejects invalid answer indexes','rejects missing, non-HTTPS','Arbitrary HTTPS source must be rejected','Lookalike host must be rejected','Credential-based host spoofing must be rejected','rotated mission choices preserve the correct answer index for both supported Corps']) if(!tests.includes(token)) throw new Error('Mission validation regression test missing: '+token);
           if(game.includes('MISSION_FOURTH_DISTRACTOR')||validation.includes('options.push(')) throw new Error('Mission questions must never receive a fabricated fourth option');
           const board=html.slice(html.indexOf('async function loadMissionBoard'),html.indexOf('async function refreshPatrolStatus'));
           for(const token of ['Missione superata · ','Risposta corretta: ','button.textContent="Missione completata"','questions.forEach(q=>q.querySelectorAll("input").forEach(input=>input.disabled=true))']) {
