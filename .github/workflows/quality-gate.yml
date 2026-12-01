@@ -293,7 +293,7 @@ jobs:
           const configContext={window:{}};
           vm.runInNewContext(fs.readFileSync('corps-config.js','utf8'),configContext);
           const corps=configContext.window.CORPS_CONFIG;
-          const maxRanks={carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25};
+          const maxRanks={carabinieri:23,finanza:23};
           const branches=Object.keys(maxRanks);
           for(const branch of branches){
             const item=corps?.[branch];
@@ -307,7 +307,7 @@ jobs:
             for(const [branch,rank] of Object.entries(maxRanks))if(!source.includes(branch+':'+rank))throw new Error(name+' has an inconsistent maximum rank for '+branch);
           }
           const login=fs.readFileSync('supabase/functions/command-general-login/index.ts','utf8');
-          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for all six institutions');
+          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for both Corps');
           const departmentEngine=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
           const unlockStart=departmentEngine.indexOf('const DEPARTMENT_UNLOCK_GRADE:Record<string,string>={');
           const unlockEnd=departmentEngine.indexOf('};',unlockStart);
@@ -327,7 +327,7 @@ jobs:
             if(start<0||((section.match(/id:"/g)||[]).length)!==4)throw new Error(branch+' must have exactly four branch-specific missions');
           }
           const vehicleSeed=fs.readFileSync('supabase/migrations/20261127130000_seed_vehicle_brevetto_catalogues.sql','utf8');
-          if((vehicleSeed.match(/'2026-11-27',true,/g)||[]).length!==16)throw new Error('Expected sixteen verified vehicle entries across four new institutions');
+          if((vehicleSeed.match(/'2026-11-27',true,/g)||[]).length!==0)throw new Error('No vehicle catalogue entries should be seeded for removed institutions');
           const deptEngine=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
           const quizEngine=fs.readFileSync('supabase/functions/quiz-engine/index.ts','utf8');
           if(!html.includes('async function loadMissionBoard')||!html.includes('id="missionModePanel"'))throw new Error('Mission assessment UI is incomplete');
@@ -336,7 +336,7 @@ jobs:
           if(!deptEngine.includes('bankRows??[]).length!==100')||!deptEngine.includes('validBankRows.length!==100')||!deptEngine.includes('rankBandCounts.some(value=>value<4)'))throw new Error('Department quiz must require exactly 100 valid explained questions across all rank bands');
           if(!quizEngine.includes('pool.length!==100')||!quizEngine.includes('100 domande verificate per questo Corpo')||!quizEngine.includes('correct_index')||!quizEngine.includes('explanation.length>=20')||!quizEngine.includes('genericExplanation')||!quizEngine.includes('canonicalPrompt'))throw new Error('General quiz must require exactly 100 distinct, non-template and explained questions');
           if(!game.includes('normalizedAnswers')||!game.includes('mission_complete'))throw new Error('Mission answers must be graded server-side');
-          console.log('PASS six rank ladders, 66 units, 24 qualification paths, 24 mission scenarios, 24 specialist platforms and fail-closed quiz banks');
+          console.log('PASS two rank ladders, 22 units, 8 qualification paths, 8 mission scenarios and fail-closed quiz banks');
           NODE
 
       - name: Validate complete quiz-bank explanations
@@ -450,7 +450,7 @@ jobs:
           const configContext={window:{}};
           vm.runInNewContext(fs.readFileSync('corps-config.js','utf8'),configContext);
           const corps=configContext.window.CORPS_CONFIG;
-          const maxRanks={carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25};
+          const maxRanks={carabinieri:23,finanza:23};
           for(const [branch,max] of Object.entries(maxRanks)){
             const item=corps?.[branch];
             if(!item||item.ranks.length!==max+1)throw new Error(branch+' rank catalog and database ceiling differ');
@@ -468,8 +468,8 @@ jobs:
             if(!source.includes(branch+':'+max))throw new Error(name+' has an inconsistent maximum rank for '+branch);
           }
           const login=sources['command login'];
-          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23,polizia:23,esercito:25,marina:27,aeronautica:25} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for all six institutions');
-          console.log('PASS six rank ladders, 66 units, 24 qualification paths and consistent zero-based maximum-rank access');
+          if(!login.includes('rankFor(m)===({carabinieri:23,finanza:23} as Record<string,number>)[m.service_branch]'))throw new Error('Automatic Comando Generale eligibility must use the correct maximum rank for all six institutions');
+          console.log('PASS two rank ladders, 22 units, 8 qualification paths and consistent zero-based maximum-rank access');
           NODE
       - name: Validate hardened patrol and brevetto safeguards
         run: |
@@ -548,7 +548,7 @@ jobs:
           }
           console.log('PASS mission option bounds, branch-scoped completion uniqueness, server-side grading, explanations on success and persistent feedback');
           NODE
-      - name: Validate quiz category parity across all six institutions
+      - name: Validate quiz category parity across both Corps
         run: |
           node <<'NODE'
           const fs=require('fs');
@@ -571,31 +571,24 @@ jobs:
           const seed=fs.readFileSync('supabase/migrations/20261127110000_seed_verified_service_catalogues.sql','utf8');
           const required=[
             ['Carabinieri Agroalimentare','Comando Carabinieri per la Tutela Agroalimentare'],
-            ['Polizia UOPI grouped','Reparti Prevenzione Crimine e Unità Operative di Primo Intervento'],
-            ['Polizia UPGSP','Ufficio Prevenzione Generale e Soccorso Pubblico (UPGSP)'],
-            ['Polizia immigrazione','Uffici Immigrazione'],
-            ['Aeronautica 4ª Brigata','4ª Brigata Telecomunicazioni e Sistemi per la Difesa Aerea e l’Assistenza al Volo']
           ];
           for(const [label,name] of required)if(!Object.values(config).some(item=>item.departments.includes(name)))throw new Error('Verified department label missing: '+label);
           if(config.carabinieri.departments.includes('Reparti per esigenze specifiche'))throw new Error('Generic Carabinieri placeholder must not be published');
-          if(config.polizia.departments.includes('Unità Operative di Primo Intervento'))throw new Error('UOPI must not be presented as a separate unit outside the Reparti Prevenzione Crimine');
-          if(!seed.includes("'ps_upgsp'")||seed.includes("'ps_uopi'"))throw new Error('Polizia seed must use the verified UPGSP office and not a standalone UOPI row');
-          if(!seed.includes('1036634402b0bff34707464781')||!seed.includes('5730dc9d14fed007295896'))throw new Error('Polizia UOPI/UPGSP catalogue rows must cite their official Questura sources');
           if(!seed.includes("'cc_agroalimentare'")||seed.includes("'cc_tutela'"))throw new Error('Carabinieri seed must use the verified Agroalimentare command instead of a generic placeholder');
           if(!seed.includes('tutela-forestale-ambientale-e-agroalimentare'))throw new Error('Agroalimentare catalogue entry must cite the official Carabinieri source');
-          const prefixBranch={cc:'carabinieri',ps:'polizia',ei:'esercito',mm:'marina',am:'aeronautica'};
-          const seededRows=[...seed.matchAll(/\('((?:cc|ps|ei|mm|am)_[a-z0-9_]+)','([^']+)'/g)];
+          const prefixBranch={cc:'carabinieri'};
+          const seededRows=[...seed.matchAll(/\('(cc_[a-z0-9_]+)','([^']+)'/g)];
           const counts={};
           for(const [,id,name] of seededRows){
             const branch=id.slice(0,2);
             const target=prefixBranch[branch];
-            if(!target||!config[target].departments.includes(name))throw new Error('Seeded department name does not match the six-corps configuration: '+id+' / '+name);
+            if(!target||!config[target].departments.includes(name))throw new Error('Seeded department name does not match the two-Corps configuration: '+id+' / '+name);
             counts[branch]=(counts[branch]||0)+1;
           }
-          for(const [prefix,expected] of Object.entries({cc:7,ps:11,ei:11,mm:11,am:11})){
+          for(const [prefix,expected] of Object.entries({cc:7})){
             if(counts[prefix]!==expected)throw new Error(prefix+' department seed count mismatch: '+counts[prefix]+' / '+expected);
           }
-          console.log('PASS: six quiz categories and current institutional department nomenclature match the seeded catalogues');
+          console.log('PASS: both quiz category sets and Carabinieri department nomenclature match the seeded catalogue');
           NODE
       - name: Validate promotion exam answer explanations
         run: |
