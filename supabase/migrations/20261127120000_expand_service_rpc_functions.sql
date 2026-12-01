@@ -117,7 +117,7 @@ declare
  v_inserted uuid;
  v_initial integer;
 begin
- if p_service_branch not in ('carabinieri','finanza','polizia','esercito','marina','aeronautica') then
+ if p_service_branch not in ('carabinieri','finanza') then
   raise exception 'Corpo non valido';
  end if;
  v_reward:=case p_mission_id
