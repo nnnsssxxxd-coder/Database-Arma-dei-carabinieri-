@@ -47,10 +47,10 @@ const DEPT_RANKS_BY_BRANCH = {
   aeronautica: ["Operatore di reparto", "Operatore qualificato", "Coordinatore di team", "Vice responsabile di sezione", "Responsabile di sezione", "Referente di gruppo", "Vice comandante di reparto", "Comandante di reparto"]
 };
 const departmentRanks = (branch: string) => DEPT_RANKS_BY_BRANCH[branch as keyof typeof DEPT_RANKS_BY_BRANCH] ?? DEPT_RANKS_BY_BRANCH.carabinieri;
-const DEPARTMENT_UNLOCK_GRADE:Record<string,string>={carabinieri:"Vicebrigadiere",finanza:"Vice Brigadiere",polizia:"Vice Sovrintendente",esercito:"Sergente",marina:"Sergente",aeronautica:"Sergente"};
-const DEPARTMENT_UNLOCK_RANK:Record<string,number>={carabinieri:5,finanza:5,polizia:6,esercito:7,marina:8,aeronautica:7};
-const VEHICLE_UNLOCK_RANK:Record<string,number>={carabinieri:2,finanza:2,polizia:3,esercito:2,marina:2,aeronautica:2};
-const VEHICLE_UNLOCK_GRADE:Record<string,string>={carabinieri:"Appuntato",finanza:"Appuntato",polizia:"Assistente",esercito:"Graduato",marina:"Comune di Prima Classe",aeronautica:"Primo Aviere"};
+const DEPARTMENT_UNLOCK_GRADE:Record<string,string>={carabinieri:"Vicebrigadiere",finanza:"Vice Brigadiere"};
+const DEPARTMENT_UNLOCK_RANK:Record<string,number>={carabinieri:5,finanza:5};
+const VEHICLE_UNLOCK_RANK:Record<string,number>={carabinieri:2,finanza:2};
+const VEHICLE_UNLOCK_GRADE:Record<string,string>={carabinieri:"Appuntato",finanza:"Appuntato"};
 async function getUser(req: Request) {
   const caller = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } }, auth: { persistSession: false } });
   const { data: { user } } = await caller.auth.getUser();
@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     if (!user) return reply(req,{ error: "Sessione non valida" }, 401);
     const body = await req.json();
     const branch=String(body.service_branch??"");
-    if(!["carabinieri","finanza","polizia","esercito","marina","aeronautica"].includes(branch))return reply(req,{error:"Corpo selezionato non valido."},400);
+    if(!["carabinieri","finanza"].includes(branch))return reply(req,{error:"Corpo selezionato non valido."},400);
     const { data: profile, error: profileError } = await db.from("profiles").select("active,deleted").eq("id", user.id).maybeSingle();
     if (profileError) return reply(req,{error:"Impossibile verificare il profilo."},500);
     if (!profile?.active || profile.deleted) return reply(req,{ error: "Account non attivo" }, 403);
