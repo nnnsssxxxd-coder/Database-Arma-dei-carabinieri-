@@ -113,3 +113,48 @@ La cronologia locale e quella remota **non sono allineate**. Non è sicuro appli
 - La protezione RLS resta attiva sulle 30 tabelle pubbliche esaminate; Security Advisor segnala ancora la protezione password compromesse disattivata. Nel controllo log di questa esecuzione sono stati restituiti soltanto `pgbouncer_logs` e `postgres_logs`; non sono stati restituiti flussi `edge_logs` o Auth, quindi non è possibile attestare l'assenza di errori HTTP nelle Edge Functions o in Auth sulla base di questo campione. Non sono stati modificati account, password, progressi, piano Supabase o dati di produzione.
 
 **Prossime attività:** verificare i workflow del commit corrente; riconciliare in modo documentato le 79 versioni remote con i file SQL del repository; ottenere il branch di staging autorizzato; proseguire il backfill dei contenuti soltanto con fonti puntuali e revisione editoriale. Nessun merge o deploy finché tali blocchi non sono risolti.
+
+
+## Aggiornamento 1 dicembre 2026 — audit dati e preflight
+
+### Diagnostica aggiunta al repository
+- Aggiunto `supabase/diagnostics/audit-question-banks.sql`, script esclusivamente in lettura che misura per ogni banca: righe attive, prompt distinti, quattro opzioni non duplicate, indice risposta, lunghezza delle spiegazioni, presenza dei campi fonte e ripartizione fisica/tecnica/normativa.
+- Lo stesso audit conta i prompt riutilizzati tra reparti o tra mezzi e verifica se le colonne `source_url` / `source_note` sono presenti nello schema.
+- Il quality gate include ora un controllo statico che verifica la copertura delle tre tipologie di banca e impedisce l'inserimento di istruzioni DML/DDL nel file diagnostico. Il file è destinato a staging e produzione in sola lettura; non modifica dati.
+
+### Risultati verificati in produzione
+Le query sono state eseguite su righe attive e cataloghi attivi. I conteggi non certificano la correttezza editoriale delle risposte o delle fonti.
+
+| Banca | Stato strutturale osservato |
+|---|---|
+| Quiz generali | Carabinieri 100; Finanza 100; Polizia, Esercito, Marina e Aeronautica 0 |
+| Reparti Carabinieri | 4 banche da 100 prompt distinti |
+| Reparti Finanza | 11 banche da 100 prompt distinti ciascuna, ma gli stessi 100 prompt ricorrono in tutti gli 11 reparti: 100 gruppi duplicati, 1.000 ricorrenze oltre la prima. Il controllo server blocca correttamente il Corpo |
+| Mezzi Carabinieri e Finanza | 8 banche attive, ognuna da 100 prompt distinti con ripartizione 30/40/30; tuttavia 97 gruppi di prompt sono condivisi tra mezzi Carabinieri e 95 tra mezzi Finanza. Il controllo server blocca correttamente la selezione e l'avvio |
+| Reparti Polizia, Esercito, Marina e Aeronautica | Nessuna banca attiva |
+| Quiz veicolo Polizia, Esercito, Marina e Aeronautica | Nessuna banca attiva |
+
+La produzione non contiene ancora le colonne `source_url` e `source_note` per `quiz_questions` e `department_questions`; esistono invece nella tabella dei quiz veicolo. La migrazione della PR che aggiunge i campi alle prime due tabelle non è stata applicata. Di conseguenza non è possibile certificare ora la tracciabilità delle banche generali e di reparto; il controllo server del ramo le rifiuta finché ogni domanda non riceve una fonte specifica.
+
+### Cronologia migrazioni: confronto puntuale
+Nuovo confronto in sola lettura tra directory del ramo e registro Supabase:
+- 61 file locali, 79 versioni remote;
+- 21 versioni in comune;
+- 40 versioni locali assenti dal registro remoto;
+- 58 versioni remote senza file locale;
+- tra le 21 versioni comuni, 2 hanno un nome diverso tra file e registro, pur avendo la stessa versione numerica.
+
+La documentazione CLI Supabase conferma che `migration list` confronta i timestamp e che `migration repair` modifica il registro remoto. Non è stato eseguito alcun repair, pull con aggiornamento del registro, push o applicazione di migrazioni: prima occorre recuperare/ricostruire i file storici mancanti e confrontarne il contenuto con lo schema effettivo. <https://supabase.com/docs/reference/cli/introduction>
+
+### Log e sicurezza
+- Nei log delle ultime 24 ore sono comparsi `auth_logs`, `auth_audit_logs`, `edge_logs`, `pgbouncer_logs` e `postgres_logs`. I due eventi `edge_logs` campionati riguardano richieste Auth; non è comparso `function_edge_logs`, quindi non si può certificare lo stato HTTP delle invocazioni Edge Function.
+- RLS resta attiva su 30/30 tabelle pubbliche esaminate. Security Advisor continua a segnalare la protezione password compromesse disattivata.
+- Nessun branch staging è presente. Nessun account, password, progresso, dato di produzione, migrazione o Edge Function è stato modificato.
+
+### Prossima attività
+1. Recuperare e revisionare le 58 migrazioni remote senza file nel ramo; risolvere anche le 40 versioni locali non registrate senza alterare la cronologia remota alla cieca.
+2. Sostituire le 100 domande condivise tra reparti Finanza con contenuti distinti per reparto, e rimuovere le sovrapposizioni tra i quiz dei mezzi.
+3. Completare i 7.100 quesiti mancanti per i quattro nuovi Corpi e la revisione delle banche esistenti, con fonti puntuali per ciascun quesito.
+4. Ottenere uno staging autorizzato e completare test E2E autenticati, sicurezza e verifiche mobile/desktop.
+
+**Stato rilascio invariato: PR in bozza, nessun merge e nessun deploy GitHub Pages.**
