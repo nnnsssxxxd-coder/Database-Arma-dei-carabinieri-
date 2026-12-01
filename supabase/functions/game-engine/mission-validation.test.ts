@@ -59,8 +59,8 @@ Deno.test("accepts official subdomains and rejects short explanations", () => {
   assert(!missionQuestionIsValid({ ...validQuestion, explanation: "Risposta corretta." }), "Short explanation must be rejected");
 });
 
-Deno.test("rotated mission choices preserve the correct answer index for every institution", () => {
-  const branches = ["carabinieri", "finanza", "polizia", "esercito", "marina", "aeronautica"];
+Deno.test("rotated mission choices preserve the correct answer index for both supported Corps", () => {
+  const branches = ["carabinieri", "finanza"];
   for (const branch of branches) {
     for (let questionIndex = 0; questionIndex < 3; questionIndex++) {
       const displayed = displayMissionOptions(validQuestion, branch, "academy_orientation", questionIndex);
