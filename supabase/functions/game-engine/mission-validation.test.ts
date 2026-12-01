@@ -59,6 +59,7 @@ Deno.test("accepts official subdomains and rejects short explanations", () => {
   assert(!missionQuestionIsValid({ ...validQuestion, explanation: "Risposta corretta." }), "Short explanation must be rejected");
 });
 
+// Only the two supported service branches are exercised: Carabinieri and Guardia di Finanza.
 Deno.test("rotated mission choices preserve the correct answer index for both supported Corps", () => {
   const branches = ["carabinieri", "finanza"];
   for (const branch of branches) {
