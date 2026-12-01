@@ -1,4 +1,4 @@
--- Update SECURITY DEFINER progression RPCs to use the six isolated service branches.
+-- Update SECURITY DEFINER progression RPCs to use the two isolated service branches.
 -- Existing signatures, ownership checks, row locks, and completion semantics are preserved.
 begin;
 
@@ -35,10 +35,6 @@ begin
  v_max_rank:=case a.service_branch
   when 'carabinieri' then 23
   when 'finanza' then 23
-  when 'polizia' then 23
-  when 'esercito' then 25
-  when 'marina' then 27
-  when 'aeronautica' then 25
   else null
  end;
  if v_max_rank is null then raise exception 'Corpo non valido per l''esame' using errcode='22023'; end if;
