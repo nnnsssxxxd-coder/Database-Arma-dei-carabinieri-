@@ -135,17 +135,17 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, comma 1: contenuti essenziali e documentazione della comunicazione della notizia di reato."
       },
       {
-        prompt: "Come devono essere trattate le informazioni riferite dal cittadino nella prima fase di acquisizione?",
+        prompt: "Quali informazioni identificative devono essere comunicate quando disponibili secondo l'articolo 347, comma 2?",
         options: [
-          "Come fatti già definitivamente accertati",
-          "Come elementi da omettere se non sono accompagnati da una registrazione video",
-          "Come dichiarazioni da documentare e distinguere dagli accertamenti direttamente svolti",
-          "Come conclusioni giuridiche vincolanti per il pubblico ministero"
+          "Soltanto il recapito telefonico del segnalante",
+          "Le generalità, il domicilio e gli altri elementi utili a identificare la persona indagata, la persona offesa e chi può riferire circostanze rilevanti",
+          "Esclusivamente il luogo di nascita dei testimoni",
+          "I dati personali di ogni residente della zona"
         ],
-        correct_index: 2,
-        explanation: "La corretta documentazione distingue la fonte dichiarativa dai riscontri e dalle attività direttamente compiute, evitando di trasformare un'ipotesi in un fatto accertato.",
+        correct_index: 1,
+        explanation: "Il comma 2 indica le generalità, il domicilio e quanto altro possa servire all'identificazione dei soggetti indicati dalla norma.",
         source_url: "https://www.normattiva.it/eli/id/1988/10/24/088G0492/CONSOLIDATED/",
-        source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, commi 1 e 2: indicazione delle fonti di prova e delle persone in grado di riferire circostanze rilevanti."
+        source_note: "D.P.R. 22 settembre 1988, n. 447, codice di procedura penale, art. 347, comma 2: generalità, domicilio e dati identificativi pertinenti delle persone indicate dalla disposizione."
       }
     ]
   },
@@ -320,17 +320,17 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "D.Lgs. 19 marzo 2001, n. 68, premesse e art. 1: funzioni di polizia economica e finanziaria dirette alla tutela del bilancio dello Stato e dell'Unione europea."
       },
       {
-        prompt: "Uno scostamento tra un riepilogo interno e i documenti contabili consente da solo di concludere che sia stata commessa una violazione?",
+        prompt: "Come qualifica l'articolo 1 del D.Lgs. 68/2001 la Guardia di Finanza?",
         options: [
-          "Sì, ogni differenza contabile dimostra automaticamente un illecito",
-          "Sì, se il dato è stato segnalato da un dipendente",
-          "No, lo scostamento deve essere approfondito con riscontri e valutato nell'ambito delle competenze previste dalla legge",
-          "No, perché i documenti contabili non possono essere oggetto di verifica"
+          "Come amministrazione civile priva di funzioni di polizia",
+          "Come autorità incaricata esclusivamente del rilascio di licenze",
+          "Come forza di polizia ad ordinamento militare con competenza generale economico-finanziaria secondo le prerogative di legge",
+          "Come organo di gestione dei bilanci delle imprese"
         ],
         correct_index: 2,
-        explanation: "Una differenza documentale è un elemento da verificare e non una prova conclusiva autonoma; le valutazioni devono fondarsi su riscontri e presupposti giuridici.",
+        explanation: "L'articolo 1 definisce il Corpo forza di polizia ad ordinamento militare e collega la competenza economico-finanziaria alle prerogative conferite dalla legge.",
         source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=001G0124&atto.dataPubblicazioneGazzetta=2001-03-26&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=&generaTabId=true&qId=&tabID=&tipoDettaglio=vigente&title=lbl.dettaglioAtto",
-        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1: competenza economico-finanziaria esercitata sulla base delle prerogative conferite dalla legge; una difformità non equivale da sola a illecito accertato."
+        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1, comma 1: natura del Corpo quale forza di polizia ad ordinamento militare e competenza generale economico-finanziaria sulla base delle prerogative di legge."
       }
     ]
   },
@@ -366,17 +366,17 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "Legge 23 aprile 1959, n. 189, art. 1: concorso ai servizi di polizia marittima, assistenza e segnalazione."
       },
       {
-        prompt: "In una segnalazione portuale didattica, quale impostazione è coerente con i compiti generali di assistenza e segnalazione indicati dalla legge?",
+        prompt: "Quale ulteriore ambito di vigilanza è menzionato dall'articolo 1 della legge 189/1959?",
         options: [
-          "Attribuire immediatamente una responsabilità senza verifiche",
-          "Diffondere pubblicamente i dati personali dei presenti",
-          "Ignorare la segnalazione se non riguarda un'imbarcazione commerciale",
-          "Registrare gli elementi osservati e attivare i canali competenti senza formulare conclusioni non supportate"
+          "La vigilanza generale su ogni attività edilizia comunale",
+          "Il controllo delle tariffe dei trasporti pubblici locali",
+          "La vigilanza, nei limiti stabiliti dalle singole leggi, sull'osservanza delle disposizioni di interesse politico-economico",
+          "La gestione delle autorizzazioni per la pesca sportiva"
         ],
-        correct_index: 3,
-        explanation: "La registrazione oggettiva degli elementi e l'attivazione dei canali competenti sono coerenti con una gestione documentata della segnalazione.",
+        correct_index: 2,
+        explanation: "La legge richiama la vigilanza sull'osservanza delle disposizioni di interesse politico-economico entro i limiti stabiliti dalle singole leggi.",
         source_url: "https://www.normattiva.it/eli/id/1959/04/24/059U0189/CONSOLIDATED/20260425",
-        source_note: "Legge 23 aprile 1959, n. 189, art. 1: concorso a servizi di assistenza e segnalazione nell'ambito delle funzioni marittime attribuite al Corpo."
+        source_note: "Legge 23 aprile 1959, n. 189, art. 1: vigilanza sull'osservanza delle disposizioni di interesse politico-economico nei limiti stabiliti dalle singole leggi."
       }
     ]
   }
