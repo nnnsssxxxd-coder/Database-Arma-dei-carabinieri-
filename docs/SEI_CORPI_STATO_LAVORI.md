@@ -201,3 +201,47 @@ Per poter continuare con verifiche E2E reali occorre che l'amministratore porti 
 
 ### Stato contenuti e decisione di rilascio
 Restano validi i blocchi di completezza e qualità già riportati: 7.100 quesiti mancanti per gli obiettivi dichiarati, prompt duplicati tra reparti/mezzi, copertura delle fonti insufficiente e scenari missione legacy non validati. Non sono stati aggiunti quesiti sintetici o attribuite qualifiche ufficiali a percorsi didattici. Nessun merge, deploy Pages o modifica a identità/progressi.
+
+
+---
+
+## Decisione aggiornata — 1 dicembre 2026: progetto limitato a due Corpi
+
+L'utente ha modificato esplicitamente l'obiettivo: **mantenere soltanto Arma dei Carabinieri e Guardia di Finanza**. Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare non fanno più parte del prodotto.
+
+### Riconversione del branch
+
+- corps-config.js ora espone soltanto carabinieri e finanza.
+- Rimossi dalla schermata di scelta e dal selettore amministrativo i quattro ambienti non più richiesti.
+- Aggiornate le funzioni server di creazione account, gestione account, audit, login/azioni Comando Generale e Ministero, quiz, reparti e missioni: le richieste sono ammesse soltanto per i due Corpi.
+- Rimossi i cataloghi di missioni aggiuntive dei quattro ambienti esclusi.
+- Aggiornate le migrazioni non ancora applicate: constraint e matricole ammettono soltanto CC/GF; il seed reparti mantiene le aggiunte Carabinieri; la migrazione cataloghi veicoli dei quattro ambienti esclusi è ora neutra.
+- Aggiornati i controlli CI da sei a due Corpi. Le prime esecuzioni hanno correttamente individuato test ancora impostati sul vecchio obiettivo e un errore di sintassi nel modulo missioni; le correzioni sono state inviate e i nuovi workflow sono in esecuzione. Non dichiarare la CI superata finché i run correnti non terminano con SUCCESS.
+
+### Nuovo obiettivo contenuti
+
+Obiettivo richiesto: **7.000 domande complessive**, tutte distinte e utilizzabili. La ripartizione di pianificazione è:
+
+| Banca | Carabinieri | Guardia di Finanza | Totale |
+|---|---:|---:|---:|
+| Generale | 100 | 100 | 200 |
+| Reparti (11 per Corpo) | 1.100 | 1.100 | 2.200 |
+| Mezzi didattici (4 per Corpo) | 400 | 400 | 800 |
+| Scenari e casi applicativi | 1.900 | 1.900 | 3.800 |
+| **Totale obiettivo** | **3.500** | **3.500** | **7.000** |
+
+La ripartizione è un obiettivo di progetto, **non un conteggio di domande già presenti**. I dati attivi dovranno essere ricontati dopo aver escluso duplicati, contenuti generici o non verificati.
+
+### Standard editoriale obbligatorio
+
+- Ogni domanda deve essere univoca, pertinente al Corpo e alla banca, con quattro alternative realmente distinte, correct_index valido, spiegazione specifica e fonte HTTPS puntuale.
+- La fonte deve sostenere la risposta e il singolo quesito; un dominio istituzionale generico o una nota standard non bastano.
+- Le banche veicolo mantengono la ripartizione 30 fisica, 40 tecnica e 30 normativa per ciascun mezzo.
+- Gli scenari Carabinieri devono coprire contesto territoriale, viabilità, assistenza, segnalazioni, documentazione, tutela delle persone e specialità istituzionali.
+- Gli scenari Guardia di Finanza devono coprire verifiche fiscali e documentali, attività economico-finanziarie, dogane, merci, spesa pubblica, tutela del mercato, servizi aeronavali e rapporti con attività commerciali.
+- Gli scenari sono esercitazioni didattiche: non attribuiscono poteri, qualifiche o abilitazioni e non devono presentare come accertati fatti ipotetici.
+- Non generare record segnaposto o duplicati per raggiungere il numero 7.000.
+
+### Protezione dei dati e rilascio
+
+Nessuna migrazione è stata applicata a Supabase produzione; nessun dato, account, password, membership o progresso personale è stato modificato. La PR #4 resta DRAFT. Non eseguire merge o deploy finché le banche non raggiungono il target con fonti validate, la cronologia migrazioni non è riconciliata e i test di sicurezza/E2E non sono superati.
