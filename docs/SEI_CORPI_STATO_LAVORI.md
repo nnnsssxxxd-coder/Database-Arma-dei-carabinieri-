@@ -245,3 +245,17 @@ La ripartizione è un obiettivo di progetto, **non un conteggio di domande già 
 ### Protezione dei dati e rilascio
 
 Nessuna migrazione è stata applicata a Supabase produzione; nessun dato, account, password, membership o progresso personale è stato modificato. La PR #4 resta DRAFT. Non eseguire merge o deploy finché le banche non raggiungono il target con fonti validate, la cronologia migrazioni non è riconciliata e i test di sicurezza/E2E non sono superati.
+
+
+### Audit SELECT-only del database di produzione — 1 dicembre 2026
+
+Eseguita una nuova interrogazione in sola lettura dopo la decisione di limitare il prodotto ai due Corpi. Il database di produzione contiene:
+
+- **2.500 righe attive** nelle banche generali, reparti e mezzi: 900 Carabinieri e 1.600 Guardia di Finanza.
+- **829 prompt distinti** dopo normalizzazione globale del testo; i restanti 1.671 record ripetono un prompt già presente in almeno un'altra banca.
+- Generali: 100 domande per Corpo.
+- Reparti: 400 righe Carabinieri (4 banche) e 1.100 Finanza (11 banche); le 11 banche Finanza hanno soltanto 100 prompt distinti condivisi.
+- Mezzi: 400 righe per Corpo; la normalizzazione trova 112 prompt distinti nei record Carabinieri e 119 nei record Finanza, con sovrapposizioni tra i mezzi.
+- Le banche generali e di reparto non hanno ancora i campi fonte in produzione. Per i mezzi, i campi minimi fonte (URL HTTPS e nota specifica) risultavano presenti soltanto in 421/800 righe nel precedente audit; la presenza dei campi non sostituisce la verifica editoriale.
+
+Il target di 7.000 è definito come **7.000 prompt distinti e validati**, non come 7.000 righe ottenute moltiplicando banche duplicate. Sulla sola base del conteggio normalizzato, la distanza aritmetica è di 6.171 prompt distinti; il numero effettivamente utilizzabile sarà inferiore se la revisione esclude contenuti senza fonte valida, spiegazioni generiche o quesiti non corretti. Nessuna domanda è stata inserita nel database di produzione durante questo audit.
