@@ -259,3 +259,15 @@ Eseguita una nuova interrogazione in sola lettura dopo la decisione di limitare 
 - Le banche generali e di reparto non hanno ancora i campi fonte in produzione. Per i mezzi, i campi minimi fonte (URL HTTPS e nota specifica) risultavano presenti soltanto in 421/800 righe nel precedente audit; la presenza dei campi non sostituisce la verifica editoriale.
 
 Il target di 7.000 è definito come **7.000 prompt distinti e validati**, non come 7.000 righe ottenute moltiplicando banche duplicate. Sulla sola base del conteggio normalizzato, la distanza aritmetica è di 6.171 prompt distinti; il numero effettivamente utilizzabile sarà inferiore se la revisione esclude contenuti senza fonte valida, spiegazioni generiche o quesiti non corretti. Nessuna domanda è stata inserita nel database di produzione durante questo audit.
+
+
+### Primo lotto di scenari didattici aggiunto al branch
+
+Aggiunte **18 domande nuove** in 6 scenari (3 domande ciascuno), tre scenari per Corpo, nella banca missioni server-side:
+
+- Carabinieri: sinistro stradale in area urbana; segnalazione presso una Stazione; segnalazioni in un quartiere commerciale.
+- Guardia di Finanza: documentazione in un esercizio commerciale; scostamento nei registri di un'impresa; segnalazione in area portuale.
+
+I quesiti usano quattro alternative distinte, risposta corretta indicizzata, spiegazione e riferimento puntuale a fonti istituzionali/normative (Normattiva, Arma dei Carabinieri e Dipartimento della Giustizia Tributaria). Sono stati aggiornati i test della banca missioni per richiedere quattro scenari sorgente per ciascuno dei due Corpi e per impedire il riuso dei prompt tra Corpi.
+
+Questo è il primo lotto, non il completamento del target: le 18 domande sono nel codice e non sono state inserite nel database di produzione. La validazione CI dei commit più recenti è in corso; conteggiarle come definitivamente accettate soltanto dopo esito positivo dei test.
