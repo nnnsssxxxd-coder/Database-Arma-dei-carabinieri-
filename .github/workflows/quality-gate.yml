@@ -673,3 +673,29 @@ jobs:
           }
           console.log('PASS: general, rank, department and mission questions fail closed without an HTTPS source and a specific citation note; successful reviews expose the reference');
           NODE
+
+      - name: Validate read-only quiz-bank readiness audit
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const sql = fs.readFileSync('supabase/diagnostics/audit-question-banks.sql', 'utf8');
+          for (const token of [
+            'public.quiz_questions',
+            'public.department_questions',
+            'public.vehicle_brevetto_question_bank',
+            "row_json ->> 'source_url'",
+            "row_json ->> 'source_note'",
+            "count(distinct normalized_prompt)",
+            "count(*) filter (where category = 'physics') = 30",
+            "count(*) filter (where category = 'technical') = 40",
+            "count(*) filter (where category = 'regulations') = 30",
+            'duplicated_prompt_groups',
+            'information_schema.columns'
+          ]) {
+            if (!sql.includes(token)) throw new Error('Quiz-bank diagnostic is missing: ' + token);
+          }
+          if (/\\b(insert\\s+into|update\\s+public\\.|delete\\s+from|alter\\s+table|drop\\s+table|truncate\\s+)/i.test(sql)) {
+            throw new Error('Quiz-bank diagnostic must remain read-only');
+          }
+          console.log('PASS: read-only audit covers general, department and vehicle bank structure, sources and duplicate prompts');
+          NODE
