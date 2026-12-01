@@ -158,3 +158,14 @@ La documentazione CLI Supabase conferma che `migration list` confronta i timesta
 4. Ottenere uno staging autorizzato e completare test E2E autenticati, sicurezza e verifiche mobile/desktop.
 
 **Stato rilascio invariato: PR in bozza, nessun merge e nessun deploy GitHub Pages.**
+
+
+### Esito dell'esecuzione dello script diagnostico in sola lettura
+Lo script `supabase/diagnostics/audit-question-banks.sql` è stato eseguito in tre SELECT separate sul database di produzione. La sintassi SQL è stata verificata sullo schema reale.
+
+- Tutte le banche attive presenti hanno 4 opzioni distinte, indice risposta valido e spiegazione lunga almeno 20 caratteri.
+- Le 2 banche generali e le 15 banche di reparto hanno **0 righe con fonte**, perché in produzione mancano le colonne di provenienza.
+- Le 8 banche veicolo hanno 100 quesiti, 100 prompt distinti per mezzo e ripartizione 30/40/30; i campi fonte completi (URL HTTPS + nota di almeno 40 caratteri) sono presenti solo in **421/800** righe. Restano 379 righe prive di entrambi i requisiti minimi: Carabinieri 242/400 complete, Finanza 179/400 complete.
+- La presenza dei campi non certifica che la fonte sostenga il singolo quesito: serve comunque controllo editoriale e verifica del dominio con il validatore Edge.
+
+Il controllo di duplicazione tra banche continua a rilevare 100 gruppi condivisi tra gli 11 reparti Finanza, 97 gruppi tra i mezzi Carabinieri e 95 tra i mezzi Finanza. I relativi blocchi server-side sono quindi necessari e non vanno rimossi per rendere apparentemente disponibili i quiz.
