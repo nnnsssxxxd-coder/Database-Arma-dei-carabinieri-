@@ -69,7 +69,7 @@ const MISSION_BANK:Record<string,MissionScenario[]> = {
    {prompt:"Come si tutela la catena documentale?",options:["Registrando acquisizioni, riferimenti e passaggi","Conservando solo appunti personali","Modificando i dati originali"],correct_index:0,explanation:"La tracciabilità evita alterazioni e contestazioni."},
    {prompt:"Come si conclude?",options:["Distinguendo irregolarità accertate e aspetti da approfondire","Equiparando ogni anomalia a contraffazione","Omettendo gli elementi contrari"],correct_index:0,explanation:"Le conclusioni devono essere equilibrate e fondate."}]}
  ],
- 
+};
 for (const [branch, scenarios] of Object.entries(ADDITIONAL_MISSIONS)) {
   if (!MISSION_BANK[branch]) throw new Error("Mission branch not configured: " + branch);
   const replacementIds = new Set(scenarios.map((scenario) => scenario.id));
