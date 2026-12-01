@@ -257,7 +257,7 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         ],
         correct_index: 2,
         explanation: "L'articolo 22 prevede l'esonero dall'obbligo di fattura per le cessioni al minuto indicate, salvo che il cliente la richieda non oltre il momento di effettuazione dell'operazione.",
-        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_url: "https://def.giustiziatributaria.gov.it/DocTribFrontend/executePrintArticolo.do?codiceOrdinamento=0000000000000220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000&id=%7BF90CEB35-D64F-44E4-A96E-E15E56261CB3%7D&idAttoNormativo=%7B75A4827C-3766-4ECC-9C45-00C8D6CDC552%7D#page=1",
         source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: disciplina dell'obbligo di fatturazione per il commercio al minuto e delle ipotesi in cui il cliente richiede la fattura."
       },
       {
@@ -270,7 +270,7 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         ],
         correct_index: 0,
         explanation: "La previsione dell'articolo 22 fa salva la richiesta del cliente presentata entro il momento indicato dalla norma.",
-        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_url: "https://def.giustiziatributaria.gov.it/DocTribFrontend/executePrintArticolo.do?codiceOrdinamento=0000000000000220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000&id=%7BF90CEB35-D64F-44E4-A96E-E15E56261CB3%7D&idAttoNormativo=%7B75A4827C-3766-4ECC-9C45-00C8D6CDC552%7D#page=1",
         source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: la fattura per le cessioni al minuto è dovuta quando richiesta dal cliente non oltre il momento di effettuazione dell'operazione."
       },
       {
@@ -283,7 +283,7 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         ],
         correct_index: 1,
         explanation: "L'articolo 22 elenca specifiche cessioni e prestazioni e non introduce un'esenzione universale per tutte le operazioni economiche.",
-        source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=22&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0&atto.codiceRedazionale=072U0633&atto.dataPubblicazioneGazzetta=1972-11-11",
+        source_url: "https://def.giustiziatributaria.gov.it/DocTribFrontend/executePrintArticolo.do?codiceOrdinamento=0000000000000220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000&id=%7BF90CEB35-D64F-44E4-A96E-E15E56261CB3%7D&idAttoNormativo=%7B75A4827C-3766-4ECC-9C45-00C8D6CDC552%7D#page=1",
         source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: ambito circoscritto delle operazioni di commercio al minuto e delle attività assimilate."
       }
     ]
