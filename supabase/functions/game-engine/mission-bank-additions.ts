@@ -261,17 +261,17 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
         source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: disciplina dell'obbligo di fatturazione per il commercio al minuto e delle ipotesi in cui il cliente richiede la fattura."
       },
       {
-        prompt: "Se il cliente richiede la fattura non oltre il momento di effettuazione della vendita al minuto, quale regola si applica?",
+        prompt: "Quale prestazione è espressamente elencata dall'articolo 22 tra le attività per cui la fattura non è obbligatoria se non richiesta tempestivamente dal cliente?",
         options: [
-          "La fattura deve essere emessa secondo la disciplina prevista, nonostante la regola generale di esonero per la vendita al minuto",
-          "La richiesta del cliente è sempre irrilevante",
-          "Il negoziante può sostituire la fattura con una dichiarazione verbale",
-          "La fattura può essere emessa soltanto dopo un'autorizzazione del Comune"
+          "La consulenza legale resa da uno studio professionale",
+          "La somministrazione di alimenti e bevande nei pubblici esercizi",
+          "La vendita all'ingrosso tra operatori economici in ogni circostanza",
+          "La cessione di un immobile strumentale"
         ],
-        correct_index: 0,
-        explanation: "La previsione dell'articolo 22 fa salva la richiesta del cliente presentata entro il momento indicato dalla norma.",
+        correct_index: 1,
+        explanation: "L'articolo 22 include tra le attività elencate le somministrazioni di alimenti e bevande nei pubblici esercizi e nelle mense aziendali.",
         source_url: "https://def.giustiziatributaria.gov.it/DocTribFrontend/executePrintArticolo.do?codiceOrdinamento=0000000000000220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000&id=%7BF90CEB35-D64F-44E4-A96E-E15E56261CB3%7D&idAttoNormativo=%7B75A4827C-3766-4ECC-9C45-00C8D6CDC552%7D#page=1",
-        source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22: la fattura per le cessioni al minuto è dovuta quando richiesta dal cliente non oltre il momento di effettuazione dell'operazione."
+        source_note: "D.P.R. 26 ottobre 1972, n. 633, art. 22, comma 1, n. 2: somministrazioni di alimenti e bevande nei pubblici esercizi e nelle mense aziendali tra le attività elencate."
       },
       {
         prompt: "La regola dell'articolo 22 costituisce un esonero generalizzato da ogni obbligo documentale per qualsiasi attività economica?",
@@ -294,17 +294,17 @@ export const ADDITIONAL_MISSIONS: Record<string, MissionScenario[]> = {
     scenario: "In una sede aziendale viene segnalata una differenza tra un riepilogo interno e alcuni documenti contabili. L'esercitazione riguarda la competenza generale economico-finanziaria della Guardia di Finanza e la necessità di fondare ogni valutazione su riscontri.",
     questions: [
       {
-        prompt: "Quale competenza generale attribuisce al Corpo della Guardia di Finanza l'articolo 1 del D.Lgs. 68/2001?",
+        prompt: "A quale autorità ministeriale è riferita la dipendenza della Guardia di Finanza dopo l'istituzione del Ministero dell'economia e delle finanze?",
         options: [
-          "La gestione ordinaria dei bilanci di tutte le imprese private",
-          "La competenza generale in materia economica e finanziaria, sulla base delle prerogative conferite dalla legge",
-          "Il rilascio delle autorizzazioni commerciali comunali",
-          "La sostituzione degli organi di amministrazione delle società"
+          "Al Ministro dell'interno",
+          "Al Ministro della giustizia",
+          "Al Ministro dell'economia e delle finanze",
+          "Al Ministro delle infrastrutture e dei trasporti"
         ],
-        correct_index: 1,
-        explanation: "L'articolo 1 definisce la Guardia di Finanza forza di polizia ad ordinamento militare con competenza generale economico-finanziaria fondata sulle prerogative di legge.",
+        correct_index: 2,
+        explanation: "L'articolo 1, comma 2, collega la dipendenza del Corpo al Ministro dell'economia e delle finanze dopo l'istituzione del relativo Ministero.",
         source_url: "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=001G0124&atto.dataPubblicazioneGazzetta=2001-03-26&bloccoAggiornamentoBreadCrumb=true&classica=true&dataVigenza=&generaTabId=true&qId=&tabID=&tipoDettaglio=vigente&title=lbl.dettaglioAtto",
-        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1: natura della Guardia di Finanza e competenza generale in materia economica e finanziaria secondo le prerogative conferite dalla legge."
+        source_note: "D.Lgs. 19 marzo 2001, n. 68, art. 1, comma 2: riferimento al Ministro dell'economia e delle finanze per la dipendenza del Corpo dopo l'istituzione del MEF."
       },
       {
         prompt: "A quale finalità di interesse pubblico è collegato l'esercizio delle funzioni di polizia economica e finanziaria richiamato dal D.Lgs. 68/2001?",
