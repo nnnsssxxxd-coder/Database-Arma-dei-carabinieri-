@@ -19,7 +19,7 @@ begin
   loop
     execute format('alter table %s drop constraint %I', item.table_name, item.conname);
     execute format(
-      'alter table %s add constraint %I check (service_branch in (''carabinieri'', ''finanza'', ''polizia'', ''esercito'', ''marina'', ''aeronautica'')) not valid',
+      'alter table %s add constraint %I check (service_branch in (''carabinieri'', ''finanza'')) not valid',
       item.table_name,
       item.conname
     );
@@ -36,7 +36,7 @@ alter table public.profiles
   add constraint profiles_matricola_format
   check (
     matricola is null
-    or matricola ~ '^(CC|GF|PS|EI|MM|AM)-[0-9]{7}$'
+    or matricola ~ '^(CC|GF)-[0-9]{7}$'
   ) not valid;
 
 alter table public.profiles
@@ -48,7 +48,7 @@ alter table public.profiles
   drop constraint if exists profiles_initial_rank_check;
 alter table public.profiles
   add constraint profiles_initial_rank_check
-  check (initial_rank >= 0 and initial_rank <= 27) not valid;
+  check (initial_rank >= 0 and initial_rank <= 23) not valid;
 alter table public.profiles
   validate constraint profiles_initial_rank_check;
 
@@ -61,6 +61,6 @@ alter table public.profile_memberships
   validate constraint profile_memberships_initial_rank_check;
 
 comment on column public.profiles.service_branch is
-  'Isolated service environment: carabinieri, finanza, polizia, esercito, marina, aeronautica.';
+  'Isolated service environment: carabinieri or finanza.';
 
 commit;
