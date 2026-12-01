@@ -13,7 +13,6 @@ const TRUSTED_MISSION_SOURCE_DOMAINS = new Set([
   "normattiva.it",
   "gazzettaufficiale.it",
   "interno.gov.it",
-  "poliziadistato.it",
   "carabinieri.it",
   "gdf.gov.it",
   "difesa.it",
