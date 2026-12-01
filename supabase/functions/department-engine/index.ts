@@ -41,10 +41,6 @@ function validQuestionRow(q:any){
 const DEPT_RANKS_BY_BRANCH = {
   carabinieri: ["Addetto di reparto", "Addetto esperto", "Coordinatore di squadra", "Vice responsabile di squadra", "Responsabile di squadra", "Referente di compagnia", "Vice responsabile di reparto", "Responsabile di reparto"],
   finanza: ["Addetto specialista", "Addetto qualificato", "Coordinatore pattuglia", "Vice referente di nucleo", "Referente di nucleo", "Referente ufficiale", "Vice responsabile di reparto", "Responsabile di reparto"],
-  polizia: ["Operatore di reparto", "Operatore qualificato", "Coordinatore di servizio", "Vice responsabile", "Responsabile di squadra", "Referente di ufficio", "Vice responsabile di reparto", "Responsabile di reparto"],
-  esercito: ["Operatore di unità", "Operatore qualificato", "Capo squadra", "Vice comandante di plotone", "Comandante di plotone", "Referente di compagnia", "Vice comandante di reparto", "Comandante di reparto"],
-  marina: ["Operatore di bordo", "Operatore qualificato", "Capo componente", "Vice responsabile di servizio", "Responsabile di servizio", "Referente di unità", "Vice comandante di reparto", "Comandante di reparto"],
-  aeronautica: ["Operatore di reparto", "Operatore qualificato", "Coordinatore di team", "Vice responsabile di sezione", "Responsabile di sezione", "Referente di gruppo", "Vice comandante di reparto", "Comandante di reparto"]
 };
 const departmentRanks = (branch: string) => DEPT_RANKS_BY_BRANCH[branch as keyof typeof DEPT_RANKS_BY_BRANCH] ?? DEPT_RANKS_BY_BRANCH.carabinieri;
 const DEPARTMENT_UNLOCK_GRADE:Record<string,string>={carabinieri:"Vicebrigadiere",finanza:"Vice Brigadiere"};
