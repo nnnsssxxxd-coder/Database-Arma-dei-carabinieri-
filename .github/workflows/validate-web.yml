@@ -92,7 +92,8 @@ jobs:
           const root = path.resolve('site');
           const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
           const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-          global.window = {};\n          require(path.resolve('corps-config.js'));\n          const config = global.window.CORPS_CONFIG;
+          global.window = {};
+          require(path.resolve('corps-config.js'));\n          const config = global.window.CORPS_CONFIG;
           const expected = ['carabinieri', 'finanza'];
           if (Object.keys(config).sort().join(',') !== expected.join(',')) {
             throw new Error('The website must expose exactly Carabinieri and Guardia di Finanza');
