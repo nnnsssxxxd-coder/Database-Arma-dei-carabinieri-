@@ -43,7 +43,7 @@ Cataloghi attivi:
 - Reparti: Carabinieri 4/11, Guardia di Finanza 11/11.
 - Mezzi didattici: Carabinieri 4/4, Guardia di Finanza 4/4.
 
-La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). I 100 prompt di ciascuna banca Carabinieri sono invece distinti all'interno delle quattro banche presenti.
+La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). Anche le banche Carabinieri hanno 100 prompt distinti ciascuna, ma presentano riuso tra veicoli: 112 prompt unici complessivi sulle quattro banche.
 
 Il totale attivo è 2.500 righe, ma solo 829 prompt distinti globalmente. Le righe non vanno confuse con il numero di quesiti unici. Obiettivo editoriale: almeno 7.000 prompt globalmente distinti, senza duplicazioni o parafrasi artificiali.
 
