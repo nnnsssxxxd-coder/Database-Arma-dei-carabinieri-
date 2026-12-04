@@ -16,20 +16,20 @@ catalogs as (
   group by e.service_branch
 ),
 banks as (
-  select 'general'::text as kind, q.service_branch, q.service_branch as bank_id,
+  select 'general'::text as kind, q.service_branch, q.service_branch::text as bank_id,
          q.prompt, q.options, q.correct_index, q.explanation, to_jsonb(q) as row_json,
          null::text as category
   from public.quiz_questions q
   where q.active
   union all
-  select 'department', q.service_branch, q.department_id,
+  select 'department', q.service_branch, q.department_id::text,
          q.prompt, q.options, q.correct_index, q.explanation, to_jsonb(q), null::text
   from public.department_questions q
   join public.department_catalog d
     on d.id = q.department_id and d.service_branch = q.service_branch and d.active
   where q.active
   union all
-  select 'vehicle', c.service_branch, q.vehicle_id,
+  select 'vehicle', c.service_branch, q.vehicle_id::text,
          q.prompt, q.options, q.correct_index, q.explanation, to_jsonb(q), q.category
   from public.vehicle_brevetto_question_bank q
   join public.vehicle_brevetto_catalog c on c.id = q.vehicle_id and c.active
