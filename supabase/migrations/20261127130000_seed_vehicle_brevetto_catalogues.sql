@@ -1,0 +1,4 @@
+-- The project now supports only Arma dei Carabinieri and Guardia di Finanza.
+-- Their four didactic vehicle catalogues are already created by the original
+-- 20261124180000_vehicle_brevetto_catalog_and_question_bank migration.
+-- No additional service branches or vehicle records are seeded here.
