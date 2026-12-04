@@ -45,6 +45,8 @@ Cataloghi attivi:
 
 La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). Anche le banche Carabinieri hanno 100 prompt distinti ciascuna, ma presentano riuso tra veicoli: 112 prompt unici complessivi sulle quattro banche.
 
+Ulteriore verifica dei testi attivi: 350/400 domande reparto Carabinieri hanno una spiegazione che il validatore considera generica; 176/400 usano formulazioni modello. Nella banca generale Carabinieri, 30/100 prompt sono formulati come template. Le 1.100 righe reparto Finanza sono 100 prompt ripetuti fra gli 11 reparti. Questi record non possono essere considerati contenuto editoriale completo anche quando le quattro opzioni sono formalmente valide.
+
 Il totale attivo è 2.500 righe, ma solo 829 prompt distinti globalmente. Le righe non vanno confuse con il numero di quesiti unici. Obiettivo editoriale: almeno 7.000 prompt globalmente distinti, senza duplicazioni o parafrasi artificiali.
 
 ## Drift migrazioni e schema remoto
@@ -82,7 +84,7 @@ La migrazione è additiva e idempotente:
 
 La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo la riconciliazione della cronologia remota.
 
-È stato aggiunto anche `supabase/diagnostics/question-editorial-backlog.sql`, un report read-only che restituisce gli ID e i testi dei quesiti da correggere, le fonti mancanti, le spiegazioni corte, le opzioni non valide e i duplicati dentro ciascuna banca. Usa `to_jsonb` per poter funzionare anche prima che i campi fonte siano aggiunti alle due tabelle.
+È stato aggiunto anche `supabase/diagnostics/question-editorial-backlog.sql`, un report read-only che restituisce gli ID e i testi dei quesiti da correggere, le fonti mancanti, le spiegazioni generiche o corte, le formulazioni modello, le opzioni non valide e i duplicati dentro ciascuna banca. Usa `to_jsonb` per poter funzionare anche prima che i campi fonte siano aggiunti alle due tabelle.
 
 ## Correzioni sito-only
 
