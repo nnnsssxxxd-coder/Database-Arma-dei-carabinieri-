@@ -92,7 +92,7 @@ jobs:
           const root = path.resolve('site');
           const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
           const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-          const config = require(path.resolve('corps-config.js'));
+          global.window = {};\n          require(path.resolve('corps-config.js'));\n          const config = global.window.CORPS_CONFIG;
           const expected = ['carabinieri', 'finanza'];
           if (Object.keys(config).sort().join(',') !== expected.join(',')) {
             throw new Error('The website must expose exactly Carabinieri and Guardia di Finanza');
@@ -100,10 +100,10 @@ jobs:
           if (!manifest.name || !manifest.start_url || !Array.isArray(manifest.icons) || !manifest.icons.length) {
             throw new Error('Invalid PWA manifest');
           }
-          const localScripts = [...html.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*>/gi)]
-            .map(match => match[1]).filter(src => !/^(https?:)?\\/\\//i.test(src));
+          const localScripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)]
+            .map(match => match[1]).filter(src => !/^(https?:)?\/\//i.test(src));
           for (const src of localScripts) {
-            const file = path.resolve(root, src.replace(/^\\.\\//, ''));
+            const file = path.resolve(root, src.replace(/^\.\//, ''));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
               throw new Error('Missing local script in Pages artifact: ' + src);
             }
@@ -114,13 +114,13 @@ jobs:
           const shell = JSON.parse(shellMatch[1]);
           for (const asset of shell) {
             if (asset === './') continue;
-            const file = path.resolve(root, asset.replace(/^\\.\\//, ''));
+            const file = path.resolve(root, asset.replace(/^\.\//, ''));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
               throw new Error('Missing service-worker precache asset: ' + asset);
             }
           }
           for (const icon of manifest.icons) {
-            const file = path.resolve(root, icon.src.replace(/^\\.\\//, ''));
+            const file = path.resolve(root, icon.src.replace(/^\.\//, ''));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
               throw new Error('Missing PWA icon: ' + icon.src);
             }
