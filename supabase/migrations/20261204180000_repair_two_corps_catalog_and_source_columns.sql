@@ -74,7 +74,7 @@ values
     'cc_mobile',
     'Comando Unità Mobili e Specializzate',
     'Comando di vertice dell’organizzazione mobile e speciale, con funzioni di direzione, coordinamento e controllo delle componenti dipendenti.',
-    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione',
+    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale',
     true,'carabinieri'
   ),
   (
