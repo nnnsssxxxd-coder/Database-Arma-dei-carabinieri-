@@ -12,7 +12,7 @@ Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare sono fuori pe
 
 - PR storica #4: chiusa e unita il 4 dicembre 2026; merge commit `4da026faefa62b5047d58086893508e435f5c8a3`.
 - PR #5: aggiornamento tecnico in bozza, branch `fix/two-corps-release-gates`.
-- Quality gate e validazione del sito sono verdi sul commit HEAD `6e7a855ff5eaae24307a72ed8aafc0b1095b8fc6`.
+- Quality gate e validazione del sito sono verdi sul commit di codice `6e7a855ff5eaae24307a72ed8aafc0b1095b8fc6`; il successivo HEAD `75a49a4f68e29437bdfba1f69e812e5ce455b564` contiene soltanto l'aggiornamento di questo documento.
 - `App quality gate` (run `47393935664`) e `Validate two-Corps website` (run `47393935572`) sono entrambi completati con esito `success`. Il quality gate ha eseguito anche il controllo dei 12 allowlist CORS web e del report editoriale SQL.
 - Rimossi il workflow Android APK e la configurazione Capacitor; il pacchetto Node resta necessario soltanto per generare il bundle Supabase usato dal sito.
 
