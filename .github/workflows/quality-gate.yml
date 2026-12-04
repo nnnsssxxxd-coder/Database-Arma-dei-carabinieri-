@@ -759,3 +759,17 @@ jobs:
           }
           console.log('PASS: all 12 Edge Functions allow the Pages origin and reject obsolete native origins');
           NODE
+
+      - name: Validate read-only editorial backlog
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('supabase/diagnostics/question-editorial-backlog.sql', 'utf8').toLowerCase();
+          for (const token of ['to_jsonb(q)', 'missing_source_url', 'generic_explanation', 'template_prompt', 'duplicate_prompt_inside_bank', 'invalid_correct_index']) {
+            if (!sql.includes(token)) throw new Error('Editorial backlog missing check: ' + token);
+          }
+          for (const forbidden of ['insert into public.', 'update public.', 'delete from public.', 'alter table public.', 'drop table public.', 'truncate ']) {
+            if (sql.includes(forbidden)) throw new Error('Editorial backlog must remain read-only: ' + forbidden);
+          }
+          console.log('PASS: editorial backlog checks sources, generic explanations, templates and duplicates without writes');
+          NODE
