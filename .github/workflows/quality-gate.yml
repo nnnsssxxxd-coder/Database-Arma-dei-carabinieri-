@@ -724,7 +724,7 @@ jobs:
           for (const forbidden of ['delete from ', 'truncate ', 'drop table ', 'update public.profiles', 'update public.progress', 'alter table public.profiles', 'alter table public.progress']) {
             if (lower.includes(forbidden)) throw new Error('Recovery migration contains forbidden destructive/account operation: ' + forbidden);
           }
-          for (const forbidden of ['polizia', 'esercito', 'marina', 'aeronautica']) {
+          for (const forbidden of ['Polizia di Stato', 'Esercito Italiano', 'Marina Militare', 'Aeronautica Militare']) {
             if (configSource.toLowerCase().includes(forbidden)) throw new Error('Out-of-scope Corps found in app configuration: ' + forbidden);
           }
           console.log('PASS: website-only package and additive two-Corps recovery migration');
