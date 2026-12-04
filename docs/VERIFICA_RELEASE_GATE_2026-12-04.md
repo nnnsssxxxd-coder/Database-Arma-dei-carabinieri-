@@ -13,7 +13,7 @@ Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare sono fuori pe
 - PR storica #4: chiusa e unita il 4 dicembre 2026; merge commit `4da026faefa62b5047d58086893508e435f5c8a3`.
 - PR #5: aggiornamento tecnico in bozza, branch `fix/two-corps-release-gates`.
 - Quality gate e validazione del sito risultano verdi per il commit precedente.
-- La nuova pipeline aggiunge la costruzione effettiva dell'artefatto Pages, verifica script locali, manifest PWA, icone, cache service worker e configurazione dei due Corpi. L'esito del nuovo commit deve essere letto dai check GitHub prima del merge.
+- La nuova pipeline costruisce l'artefatto Pages e verifica script locali, manifest PWA, icone, cache service worker e configurazione dei due Corpi. Sul commit `7ed97e4f238d7f10548b84652c7acab635fa55fa` entrambi i workflow sono verdi: `Validate two-Corps website` e `App quality gate`.
 - Rimossi il workflow Android APK e la configurazione Capacitor; il pacchetto Node resta necessario soltanto per generare il bundle Supabase usato dal sito.
 
 ## Evidenze live Supabase (solo SELECT)
@@ -95,7 +95,7 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 - Nessuna migrazione applicata.
 - Nessun account, password, membership o progresso personale modificato.
 - Nessuna Edge Function distribuita.
-- Nessun merge o deploy eseguito.
+- Nessun merge o deploy eseguito. La PR resta Draft: i dati quiz e la cronologia Supabase non superano ancora i requisiti editoriali e di integrità.
 
 ## Blocchi editoriali e funzionali ancora aperti
 
