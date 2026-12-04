@@ -78,9 +78,37 @@ select
   case
     when n.source_url is null or n.source_url = '' then 'missing_source_url'
     when n.source_note is null or length(btrim(n.source_note)) < 40 then 'missing_or_short_source_note'
-    when n.source_url !~ '^https://[^[:space:]]+$' then 'invalid_source_url_format'
+    when n.source_url !~ '^https://[^[:space:]]+
+    else 'review'
+  end as editorial_issue
+from normalized n
+left join duplicate_keys d
+  on d.bank_type=n.bank_type
+ and d.service_branch=n.service_branch
+ and d.bank_id=n.bank_id
+ and d.prompt_key=n.prompt_key
+where
+  n.source_url is null
+  or n.source_note is null
+  or length(btrim(coalesce(n.source_note,''))) < 40
+  or n.source_url !~ '^https://[^[:space:]]+$'
+  or lower(coalesce(n.explanation,'')) like '%risposta corretta secondo le informazioni istituzionali%'
+  or lower(n.prompt) like '%individua l''affermazione corretta%'
+  or lower(n.prompt) like '%nel quadro delle competenze%'
+  or lower(n.prompt) like '%seleziona l''alternativa corretta%'
+  or length(btrim(coalesce(n.explanation,''))) < 20
+  or jsonb_typeof(n.options) <> 'array'
+  or jsonb_array_length(n.options) <> 4
+  or (select count(distinct lower(btrim(o))) from jsonb_array_elements_text(n.options) o) <> 4
+  or n.correct_index not between 0 and 3
+  or d.prompt_key is not null
+order by n.bank_type,n.service_branch,n.bank_id,n.question_id;
+ then 'invalid_source_url_format'
+    when lower(coalesce(n.explanation,'')) like '%risposta corretta secondo le informazioni istituzionali%' then 'generic_explanation'
+    when lower(n.prompt) like '%individua l''affermazione corretta%' or lower(n.prompt) like '%nel quadro delle competenze%' or lower(n.prompt) like '%seleziona l''alternativa corretta%' then 'template_prompt'
     when length(btrim(coalesce(n.explanation,''))) < 20 then 'short_explanation'
     when jsonb_typeof(n.options) <> 'array' or jsonb_array_length(n.options) <> 4 then 'invalid_option_count'
+    when (select count(distinct lower(btrim(o))) from jsonb_array_elements_text(n.options) o) <> 4 then 'duplicate_or_empty_options'
     when n.correct_index not between 0 and 3 then 'invalid_correct_index'
     when d.prompt_key is not null then 'duplicate_prompt_inside_bank'
     else 'review'
