@@ -12,8 +12,8 @@ Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare sono fuori pe
 
 - PR storica #4: chiusa e unita il 4 dicembre 2026; merge commit `4da026faefa62b5047d58086893508e435f5c8a3`.
 - PR #5: aggiornamento tecnico in bozza, branch `fix/two-corps-release-gates`.
-- Quality gate e validazione del sito risultano verdi per il commit precedente.
-- La pipeline costruisce l'artefatto Pages e verifica script locali, manifest PWA, icone e precache. Sul commit `bb02ad5b45d50fccda19869a73d9ba1deb42e778` entrambi i workflow sono verdi; le modifiche CORS successive sono ora in verifica CI.
+- Quality gate e validazione del sito sono verdi sul commit HEAD `6e7a855ff5eaae24307a72ed8aafc0b1095b8fc6`.
+- `App quality gate` (run `47393935664`) e `Validate two-Corps website` (run `47393935572`) sono entrambi completati con esito `success`. Il quality gate ha eseguito anche il controllo dei 12 allowlist CORS web e del report editoriale SQL.
 - Rimossi il workflow Android APK e la configurazione Capacitor; il pacchetto Node resta necessario soltanto per generare il bundle Supabase usato dal sito.
 
 ## Evidenze live Supabase (solo SELECT)
@@ -46,6 +46,8 @@ Cataloghi attivi:
 La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). Anche le banche Carabinieri hanno 100 prompt distinti ciascuna, ma presentano riuso tra veicoli: 112 prompt unici complessivi sulle quattro banche.
 
 Ulteriore verifica per singolo reparto: ciascuna delle quattro banche Carabinieri contiene 100 prompt testualmente distinti, ma 86–88 spiegazioni su 100 sono generiche e 44 prompt su 100 hanno formulazioni modello. La banca generale Carabinieri contiene 30/100 prompt modello. Ciascuna delle 11 banche Finanza contiene 100 righe, ma sono gli stessi 100 prompt riutilizzati fra tutti i reparti. Questi record non possono essere considerati contenuto editoriale completo anche quando le quattro opzioni sono formalmente valide.
+
+La verifica live di completezza delle fonti ha inoltre confermato 0/100 fonti sulle due banche generali, 0/400 e 0/1.100 sulle banche reparto; per i veicoli mancano note fonte complete in 158/400 quesiti Carabinieri e 221/400 Finanza. I campi URL sono presenti per tutti gli 800 quesiti veicolo, ma la nota descrittiva specifica è incompleta in 379 casi.
 
 Il totale attivo è 2.500 righe, ma solo 829 prompt distinti globalmente. Le righe non vanno confuse con il numero di quesiti unici. Obiettivo editoriale: almeno 7.000 prompt globalmente distinti, senza duplicazioni o parafrasi artificiali.
 
@@ -93,7 +95,7 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 - Rimosse dipendenze e script Capacitor dal package Node.
 - Il sito conserva il bundle UMD di Supabase generato durante il build Pages.
 - Incrementata la cache PWA a `database-forze-ordine-v18`.
-- Rimossi gli origin `capacitor://localhost` e `ionic://localhost` dagli allowlist CORS delle Edge Functions web; mantenuti gli origin GitHub Pages e localhost per sviluppo. Aggiunto un controllo CI per impedire regressioni.
+- Rimossi gli origin `capacitor://localhost` e `ionic://localhost` dagli allowlist CORS delle Edge Functions web; mantenuti gli origin GitHub Pages e localhost per sviluppo. Aggiunto un controllo CI per impedire regressioni, superato sul commit HEAD.
 - La nuova validazione costruisce una cartella Pages in CI e controlla i riferimenti locali, il service worker e le icone effettivamente pubblicate.
 
 ## Sicurezza e operazioni non eseguite
@@ -101,7 +103,7 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 - Nessuna scrittura su Supabase.
 - Nessuna migrazione applicata.
 - Nessun account, password, membership o progresso personale modificato.
-- Nessuna Edge Function distribuita.
+- Nessuna Edge Function distribuita. Le modifiche CORS e i requisiti fonte restano quindi nel branch fino alla distribuzione autorizzata.
 - Nessun merge o deploy eseguito. La PR resta Draft: i dati quiz e la cronologia Supabase non superano ancora i requisiti editoriali e di integrità.
 
 ## Blocchi editoriali e funzionali ancora aperti
