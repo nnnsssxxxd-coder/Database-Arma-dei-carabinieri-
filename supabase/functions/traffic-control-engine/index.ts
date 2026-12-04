@@ -1,8 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set([
-  "https://localhost", "http://localhost", "capacitor://localhost",
-  "ionic://localhost", "https://nnnsssxxxd-coder.github.io"
 ]);
 const cors = (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
