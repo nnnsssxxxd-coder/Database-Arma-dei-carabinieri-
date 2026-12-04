@@ -1,50 +1,55 @@
-# Verifica tecnica e release gate — 4 dicembre 2026
+# Verifica tecnica e piano di ripristino — 4 dicembre 2026
 
-## Perimetro
+## Perimetro definitivo
 
-Sono supportati esclusivamente:
+Il prodotto è un **sito web/PWA**, non un APK. Gli unici ambienti supportati sono:
 - Arma dei Carabinieri (`carabinieri`)
 - Guardia di Finanza (`finanza`)
 
-Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare restano fuori perimetro.
+Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare sono fuori perimetro.
 
 ## Stato repository e controlli
 
 - PR storica #4: chiusa e unita il 4 dicembre 2026; merge commit `4da026faefa62b5047d58086893508e435f5c8a3`.
-- PR di audit #5: aperta in bozza, branch `fix/two-corps-release-gates`.
-- Quality gate GitHub Actions: esito `success` (run 682).
-- Validazione sito GitHub Actions: esito `success` (run 371).
-- Nessun merge o deploy eseguito.
-
-I workflow verificano il codice e la configurazione del sito; non certificano la correttezza editoriale delle banche dati né la coerenza del database remoto.
+- PR #5: aggiornamento tecnico in bozza, branch `fix/two-corps-release-gates`.
+- Quality gate e validazione del sito risultano verdi per il commit precedente.
+- La nuova pipeline aggiunge la costruzione effettiva dell'artefatto Pages, verifica script locali, manifest PWA, icone, cache service worker e configurazione dei due Corpi. L'esito del nuovo commit deve essere letto dai check GitHub prima del merge.
+- Rimossi il workflow Android APK e la configurazione Capacitor; il pacchetto Node resta necessario soltanto per generare il bundle Supabase usato dal sito.
 
 ## Evidenze live Supabase (solo SELECT)
 
 | Banca | Corpo | Righe attive | Prompt distinti nella banca | Fonti complete |
 |---|---|---:|---:|---:|
-| Generale | Carabinieri | 100 | 100 | 0 |
-| Generale | Guardia di Finanza | 100 | 100 | 0 |
-| Reparti | Carabinieri | 400 | 400 | 0 |
-| Reparti | Guardia di Finanza | 1.100 | 100 | 0 |
-| Mezzi | Carabinieri | 400 | 112 complessivi | 58–64 per mezzo |
-| Mezzi | Guardia di Finanza | 400 | 119 complessivi | 41–47 per mezzo |
+| Generale | Carabinieri | 100 | 100 | 0/100 |
+| Generale | Guardia di Finanza | 100 | 100 | 0/100 |
+| Reparti | Carabinieri | 400 | 400 complessivi | 0/400 |
+| Reparti | Guardia di Finanza | 1.100 | 100 complessivi | 0/1.100 |
+| Mezzi | Carabinieri | 400 | 100 per mezzo | 242/400 |
+| Mezzi | Guardia di Finanza | 400 | 100 per mezzo | 179/400 |
+
+Per i mezzi, il conteggio fonte completo per ciascun veicolo è:
+- IVECO 50 C17 O.P.: 62/100
+- Jeep Wrangler: 58/100
+- Land Rover Defender 110: 64/100
+- Subaru Crosstrek 4x4: 58/100
+- Battello B.S.O. 139: 41/100
+- Guardacoste classe Bigliani VIII serie: 46/100
+- Pattugliatore classe Monti: 45/100
+- Pattugliatore veloce classe Di Bartolo: 47/100
+
+Ogni banca veicolo ha 100 prompt distinti al suo interno, 30 domande di fisica, 40 tecniche e 30 normative. Il problema è il riuso tra veicoli: 97 chiavi di prompt ripetute fra mezzi Carabinieri e 95 fra mezzi Finanza.
 
 Cataloghi attivi:
 - Reparti: Carabinieri 4/11, Guardia di Finanza 11/11.
 - Mezzi didattici: Carabinieri 4/4, Guardia di Finanza 4/4.
 
-La verifica per singola banca veicolo conferma 100 righe, 100 prompt distinti, quattro opzioni valide e spiegazioni sufficienti; la ripartizione è 30 fisica / 40 tecnica / 30 normativa per ciascun mezzo. La copertura delle fonti resta incompleta.
+La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). I 100 prompt di ciascuna banca Carabinieri sono invece distinti all'interno delle quattro banche presenti.
 
-La verifica duplicati rileva:
-- 100 prompt di reparto condivisi tra banche della Guardia di Finanza;
-- 97 chiavi di prompt ripetute fra mezzi Carabinieri;
-- 95 chiavi di prompt ripetute fra mezzi Finanza.
-
-I prompt unici globali nelle banche attive sono 829, non 2.500: le 2.500 sono righe attive e non equivalgono a quesiti distinti. Obiettivo editoriale richiesto: almeno 7.000 prompt globalmente distinti.
+Il totale attivo è 2.500 righe, ma solo 829 prompt distinti globalmente. Le righe non vanno confuse con il numero di quesiti unici. Obiettivo editoriale: almeno 7.000 prompt globalmente distinti, senza duplicazioni o parafrasi artificiali.
 
 ## Drift migrazioni e schema remoto
 
-La tabella remota `supabase_migrations.schema_migrations` contiene 80 versioni (prima `20261106220910`, ultima `20261204114433`). Il repository espone 62 file SQL nella directory `supabase/migrations`.
+La cronologia remota `supabase_migrations.schema_migrations` contiene 80 versioni (prima `20261106220910`, ultima `20261204114433`). Il branch `main` esponeva 62 file SQL; questo branch ne aggiunge uno di ripristino, per 63 file.
 
 Le versioni delle migrazioni presenti nel repository ma non registrate nella cronologia remota includono:
 - `20261127100000_expand_service_branches`
@@ -56,21 +61,33 @@ Le versioni delle migrazioni presenti nel repository ma non registrate nella cro
 - `20261127160000_prevent_cross_department_question_reuse`
 - `20261127170000_scope_mission_completion_to_service_branch`
 
-Il riscontro sullo schema live è coerente con questo drift: `quiz_questions` e `department_questions` non hanno `source_url` e `source_note`; `vehicle_brevetto_question_bank` li possiede. La migrazione che aggiunge i campi alle prime due tabelle non risulta applicata. Il catalogo Carabinieri mostra soltanto i quattro record attivi già presenti: la migrazione di seed dei sette reparti aggiuntivi non risulta registrata.
+Il riscontro sullo schema live è coerente con il drift: `quiz_questions` e `department_questions` non hanno `source_url` e `source_note`; `vehicle_brevetto_question_bank` li possiede. Il catalogo Carabinieri contiene quattro record attivi, mentre il file di configurazione ne elenca undici.
 
-Non è sicuro applicare in blocco migrazioni mancanti senza riconciliare il contenuto effettivo del database, le dipendenze RPC/RLS e le differenze di versione: la cronologia remota contiene versioni e nomi diversi da quelli dei file locali.
+**Non applicare in blocco le migrazioni mancanti.** Le 80 versioni remote e i 62 file locali non sono una cronologia perfettamente allineata; prima di usare `supabase db push` occorre ricostruire gli hash/contenuti storici e classificare le versioni già applicate, rinominate o rimosse.
 
-## Modifica aggiunta in questo intervento
+## Ripristino aggiunto nel branch
 
-Aggiornato `supabase/diagnostics/two-corps-release-gate.sql` affinché:
-- generi una riga di controllo per ogni banca attesa, segnalando anche quelle vuote;
-- verifichi 100 domande uniche, opzioni, indice, spiegazione e fonti;
-- verifichi 30/40/30 per ogni singolo mezzo;
-- controlli 11 reparti e 4 mezzi per Corpo;
-- conteggi i prompt unici globali e individui il riuso tra banche;
-- segnali esplicitamente le colonne fonte mancanti nello schema.
+Nuovo file:
+`supabase/migrations/20261204180000_repair_two_corps_catalog_and_source_columns.sql`
 
-Lo script è read-only. La sua prima query è stata eseguita direttamente sul database e ha restituito i blocchi sopra descritti.
+La migrazione è additiva e idempotente:
+- aggiunge `source_url` e `source_note` a quiz generali e quiz reparto;
+- applica vincoli per richiedere coppie fonte coerenti quando valorizzate;
+- inserisce soltanto i sette reparti Carabinieri mancanti, con fonti istituzionali;
+- conserva i quattro reparti già esistenti e gli undici reparti Finanza;
+- verifica che il catalogo Carabinieri arrivi esattamente a undici voci;
+- non genera domande fittizie e non modifica account, membership, password, progressi o tentativi.
+
+La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo la riconciliazione della cronologia remota.
+
+## Correzioni sito-only
+
+- Eliminato il workflow di build APK Android.
+- Eliminata la configurazione Capacitor.
+- Rimosse dipendenze e script Capacitor dal package Node.
+- Il sito conserva il bundle UMD di Supabase generato durante il build Pages.
+- Incrementata la cache PWA a `database-forze-ordine-v18`.
+- La nuova validazione costruisce una cartella Pages in CI e controlla i riferimenti locali, il service worker e le icone effettivamente pubblicate.
 
 ## Sicurezza e operazioni non eseguite
 
@@ -80,12 +97,18 @@ Lo script è read-only. La sua prima query è stata eseguita direttamente sul da
 - Nessuna Edge Function distribuita.
 - Nessun merge o deploy eseguito.
 
-## Prossime correzioni necessarie
+## Blocchi editoriali e funzionali ancora aperti
 
-1. Riconciliare i 62 file locali con le 80 migrazioni remote, ricostruendo l'ordine effettivo e verificando ogni differenza.
-2. Preparare una migrazione di recupero minima per le colonne fonte e il catalogo Carabinieri, dopo verifica di chiavi e dipendenze.
-3. Eliminare il riuso delle 100 domande Finanza fra gli 11 reparti e i duplicati tra mezzi.
-4. Riscrivere e documentare le banche generali, reparto e mezzi con fonti puntuali; non attivare domande prive di riscontro.
-5. Arrivare a 7.000 prompt distinti reali, non ottenuti duplicando o parafrasando meccanicamente le stesse domande.
-6. Eseguire test end-to-end con identità di test separate e senza toccare account o progressi reali.
-7. Solo dopo esito positivo, valutare merge e deploy.
+1. Completare e verificare le banche generali con fonti istituzionali/normative specifiche.
+2. Scrivere 100 domande uniche e documentate per ciascuno degli 11 reparti di entrambi i Corpi; oggi la banca Finanza è duplicata tra reparti e i sette reparti Carabinieri aggiunti non hanno ancora 100 domande ciascuno.
+3. Bonificare i duplicati tra gli otto mezzi e completare le fonti mancanti.
+4. Portare il totale a 7.000 quesiti/scenari distinti reali, con quattro opzioni, risposta corretta e spiegazione verificabile.
+5. Riconciliare la cronologia Supabase e testare RPC, RLS, login, salvataggi, timer, cooldown, EXP e separazione dei dati con account di test.
+6. Eseguire test end-to-end desktop e mobile sul sito pubblicato.
+7. Solo dopo il superamento dei blocchi, valutare merge e deploy.
+
+## Fonti istituzionali usate per il catalogo
+
+- Organizzazione dell'Arma: https://www.carabinieri.it/chi-siamo/oggi/organizzazione
+- Comando delle Scuole: https://www.carabinieri.it/in-vostro-aiuto/amm-trasp/amm-trasp-cc/organizzazione/articolazione-degli-uffici/organigramma/comando-delle-scuole
+- Tutela Forestale, Ambientale e Agroalimentare: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/tutela-forestale-ambientale-e-agroalimentare
