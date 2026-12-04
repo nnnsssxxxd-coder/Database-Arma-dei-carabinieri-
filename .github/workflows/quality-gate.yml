@@ -729,3 +729,33 @@ jobs:
           }
           console.log('PASS: website-only package and additive two-Corps recovery migration');
           NODE
+
+      - name: Enforce website-only Edge Function CORS
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const paths = [
+            'supabase/functions/admin-create-user/index.ts',
+            'supabase/functions/admin-user-action/index.ts',
+            'supabase/functions/audit-event/index.ts',
+            'supabase/functions/command-general-action/index.ts',
+            'supabase/functions/command-general-login/index.ts',
+            'supabase/functions/department-engine/index.ts',
+            'supabase/functions/game-engine/index.ts',
+            'supabase/functions/ministry-admin-action/index.ts',
+            'supabase/functions/ministry-login/index.ts',
+            'supabase/functions/quiz-engine/index.ts',
+            'supabase/functions/traffic-control-engine/index.ts',
+            'supabase/functions/username-login/index.ts'
+          ];
+          for (const path of paths) {
+            const source = fs.readFileSync(path, 'utf8');
+            if (/capacitor:\/\/localhost|ionic:\/\/localhost/i.test(source)) {
+              throw new Error('Native-app CORS origin remains in website backend: ' + path);
+            }
+            if (!source.includes('https://nnnsssxxxd-coder.github.io')) {
+              throw new Error('GitHub Pages origin missing from CORS allowlist: ' + path);
+            }
+          }
+          console.log('PASS: all 12 Edge Functions allow the Pages origin and reject obsolete native origins');
+          NODE
