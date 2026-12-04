@@ -695,3 +695,35 @@ jobs:
           }
           console.log('PASS: read-only audit covers general, department and vehicle bank structure, sources and duplicate prompts');
           NODE
+
+      - name: Validate website-only scope and additive recovery migration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const migrationPath = 'supabase/migrations/20261204180000_repair_two_corps_catalog_and_source_columns.sql';
+          const migration = fs.readFileSync(migrationPath, 'utf8');
+          const configSource = fs.readFileSync('corps-config.js', 'utf8');
+          if (pkg.dependencies?.['@capacitor/android'] || pkg.dependencies?.['@capacitor/core'] ||
+              pkg.devDependencies?.['@capacitor/cli'] || fs.existsSync('capacitor.config.json') ||
+              fs.existsSync('.github/workflows/android-apk.yml')) {
+            throw new Error('Android/Capacitor packaging must remain removed from the website-only project');
+          }
+          for (const token of [
+            'add column if not exists source_url',
+            'add column if not exists source_note',
+            "'cc_scuole'", "'cc_mobile'", "'cc_cufaa'", "'cc_nas'", "'cc_nil'", "'cc_tpc'", "'cc_agroalimentare'",
+            "'carabinieri'", 'on conflict (id) do nothing',
+            'v_count <> 11'
+          ]) {
+            if (!migration.includes(token)) throw new Error('Recovery migration missing safe catalogue/source operation: ' + token);
+          }
+          const lower = migration.toLowerCase();
+          for (const forbidden of ['delete from ', 'truncate ', 'drop table ', 'update public.profiles', 'update public.progress', 'alter table public.profiles', 'alter table public.progress']) {
+            if (lower.includes(forbidden)) throw new Error('Recovery migration contains forbidden destructive/account operation: ' + forbidden);
+          }
+          for (const forbidden of ['polizia', 'esercito', 'marina', 'aeronautica']) {
+            if (configSource.toLowerCase().includes(forbidden)) throw new Error('Out-of-scope Corps found in app configuration: ' + forbidden);
+          }
+          console.log('PASS: website-only package and additive two-Corps recovery migration');
+          NODE
