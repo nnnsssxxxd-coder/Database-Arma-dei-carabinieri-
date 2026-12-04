@@ -116,7 +116,8 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 
 ## Fonti istituzionali usate per il catalogo
 
-- Organizzazione e articolazioni mobili/speciali: https://www.carabinieri.it/chi-siamo/oggi/organizzazione
+- Organizzazione generale: https://www.carabinieri.it/chi-siamo/oggi/organizzazione
+- Organizzazione mobile e speciale: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale
 - Organigramma e Comando delle Scuole: https://www.carabinieri.it/in-vostro-aiuto/amm-trasp/amm-trasp-cc/organizzazione/articolazione-degli-uffici/organigramma/comando-delle-scuole
 - NAS — Comando Tutela Salute: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-carabinieri-per-la-tutela-della-salute
 - Tutela del Lavoro: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-per-la-tutela-del-lavoro
