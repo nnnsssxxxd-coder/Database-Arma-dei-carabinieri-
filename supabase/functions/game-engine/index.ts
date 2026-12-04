@@ -4,8 +4,6 @@ const allowedOrigins = new Set([
   
   "https://localhost",
   "http://localhost",
-  "capacitor://localhost",
-  "ionic://localhost",
   "https://nnnsssxxxd-coder.github.io"
 ]);
 function cors(req: Request) {
