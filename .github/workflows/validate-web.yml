@@ -109,7 +109,7 @@ jobs:
             }
           }
           const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-          const shellMatch = sw.match(/const APP_SHELL = (\\[[^;]+\\]);/);
+          const shellMatch = sw.match(/const APP_SHELL = (\[[^;]+\]);/);
           if (!shellMatch) throw new Error('Cannot parse service worker APP_SHELL');
           const shell = JSON.parse(shellMatch[1]);
           for (const asset of shell) {
