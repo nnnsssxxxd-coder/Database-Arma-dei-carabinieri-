@@ -1,11 +1,16 @@
 name: Validate two-Corps website
 on:
   push:
-    branches: [feat/expansione-sei-corpi]
+    branches: [main, feat/expansione-sei-corpi, fix/two-corps-release-gates]
     paths:
       - 'index.html'
       - 'corps-config.js'
       - 'service-worker.js'
+      - 'manifest.webmanifest'
+      - 'app-icon*.svg'
+      - 'app-hero.svg'
+      - 'package.json'
+      - '.github/workflows/pages.yml'
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
       - '.github/workflows/validate-web.yml'
@@ -67,3 +72,66 @@ jobs:
           print(f'Controllo {len(inline)} blocchi inline')
           PY
           for file in /tmp/inline-*.js; do node --check "$file"; done
+
+      - name: Build and verify the actual GitHub Pages artifact
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm ls --depth=0
+          mkdir -p site
+          cp index.html corps-config.js manifest.webmanifest service-worker.js app-icon.svg app-icon-foreground.svg app-icon-monochrome.svg app-hero.svg site/
+          test -s node_modules/@supabase/supabase-js/dist/umd/supabase.js
+          cp node_modules/@supabase/supabase-js/dist/umd/supabase.js site/supabase.js
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 192 -h 192 app-icon.svg -o site/app-icon-192.png
+          rsvg-convert -w 512 -h 512 app-icon.svg -o site/app-icon-512.png
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = path.resolve('site');
+          const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+          const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+          global.window = {};
+          require(path.resolve('corps-config.js'));
+          const config = global.window.CORPS_CONFIG;
+          const expected = ['carabinieri', 'finanza'];
+          if (Object.keys(config).sort().join(',') !== expected.join(',')) {
+            throw new Error('The website must expose exactly Carabinieri and Guardia di Finanza');
+          }
+          if (!manifest.name || !manifest.start_url || !Array.isArray(manifest.icons) || !manifest.icons.length) {
+            throw new Error('Invalid PWA manifest');
+          }
+          const localScripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)]
+            .map(match => match[1]).filter(src => !/^(https?:)?\/\//i.test(src));
+          for (const src of localScripts) {
+            const file = path.resolve(root, src.replace(/^\.\//, ''));
+            if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+              throw new Error('Missing local script in Pages artifact: ' + src);
+            }
+          }
+          const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+          const shellMatch = sw.match(/const APP_SHELL = (\[[^;]+\]);/);
+          if (!shellMatch) throw new Error('Cannot parse service worker APP_SHELL');
+          const shell = JSON.parse(shellMatch[1]);
+          for (const asset of shell) {
+            if (asset === './') continue;
+            const file = path.resolve(root, asset.replace(/^\.\//, ''));
+            if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+              throw new Error('Missing service-worker precache asset: ' + asset);
+            }
+          }
+          for (const icon of manifest.icons) {
+            const file = path.resolve(root, icon.src.replace(/^\.\//, ''));
+            if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+              throw new Error('Missing PWA icon: ' + icon.src);
+            }
+          }
+          for (const required of ['supabase.js', 'app-icon-192.png', 'app-icon-512.png', 'app-hero.svg']) {
+            if (!fs.existsSync(path.join(root, required))) throw new Error('Missing Pages artifact: ' + required);
+          }
+          if (fs.existsSync('capacitor.config.json') || fs.existsSync('.github/workflows/android-apk.yml')) {
+            throw new Error('Obsolete Android packaging remains in this website-only project');
+          }
+          console.log('PASS: Pages artifact, local scripts, PWA manifest, icons, precache and two-Corps config');
+          NODE

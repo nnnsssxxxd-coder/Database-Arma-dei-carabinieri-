@@ -275,7 +275,7 @@ jobs:
           console.log('PASS CORS, query error handling, department branch schema, progression repair and removed controls');
           NODE
 
-      - name: Validate both Corps, quiz counts, brevetto cycles and Android icon
+      - name: Validate both Corps, quiz counts, brevetto cycles and web icon
         run: |
           node <<'NODE'
           const fs=require('fs');
@@ -285,7 +285,6 @@ jobs:
           const brevetto=fs.readFileSync('supabase/functions/department-engine/index.ts','utf8');
           const traffic=fs.readFileSync('supabase/functions/traffic-control-engine/index.ts','utf8');
           const migration=fs.readFileSync('supabase/migrations/20261124190001_vehicle_brevetto_six_attempt_cycle.sql','utf8');
-          const build=fs.readFileSync('.github/workflows/android-apk.yml','utf8');
           function ranks(name){
             const match=html.match(new RegExp('const '+name+'=\\[([^\\]]+)\\]'));
             if(!match)throw new Error('Missing '+name);
@@ -379,7 +378,7 @@ jobs:
           if(!engine.includes('bank.length===100&&bankCounts.physics===30&&bankCounts.technical===40')||!engine.includes('bankCounts.regulations===30&&seenPrompts.size===100'))throw new Error('Brevetto must remain blocked until exactly 30/40/30 questions are verified');
           console.log('PASS reproducible 30-question physics and 30-question regulation seed per vehicle, plus 40 technical questions, category progress and fail-closed guard');
           NODE
-      - name: Validate privacy-safe adaptive screen profile and patrol EXP
+      - name: Validate privacy-safe adaptive screen profile, PWA and patrol EXP
         run: |
           node <<'NODE'
           const fs=require('fs');
@@ -388,15 +387,18 @@ jobs:
           const declared=[...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(match=>match[1]);
           const duplicates=declared.filter((name,index)=>declared.indexOf(name)!==index);
           if(duplicates.length)throw new Error('Duplicate function declarations in app: '+[...new Set(duplicates)].join(', '));
-          const build=fs.readFileSync('.github/workflows/android-apk.yml','utf8');
           for(const token of ['adaptive-device-profile','visualViewport','devicePixelRatio','safe-area-inset-top','prefers-reduced-motion','pointer: coarse','uiDevice','uiDensity']){
             if(!html.includes(token))throw new Error('Adaptive screen profile missing: '+token);
           }
           if(/navigator\\.(userAgent|platform)|getHighEntropyValues|deviceMemory/.test(html))throw new Error('Adaptive profile must not fingerprint device model or hardware');
           if(!migration.includes('v_reward := case when v_correct then 10 else 0 end;'))throw new Error('Patrol must award EXP only on correct decisions');
-          if(!build.includes('android:icon="@mipmap/ic_launcher_legacy"'))throw new Error('Launcher activity/application icon assignment missing');
-          if(!build.includes('grep -E \'/ic_launcher_foreground\\.png$\''))throw new Error('APK verification must locate the packaged adaptive foreground independent of resource qualifier');
-          console.log('PASS: privacy-safe responsive profile, correct-only patrol EXP and robust APK icon checks');
+          const pages=fs.readFileSync('.github/workflows/pages.yml','utf8');
+          const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+          for(const token of ['node_modules/@supabase/supabase-js/dist/umd/supabase.js','site/supabase.js','rsvg-convert -w 192','rsvg-convert -w 512']){
+            if(!pages.includes(token))throw new Error('GitHub Pages build asset generation missing: '+token);
+          }
+          if(!manifest.icons.some(icon=>icon.src==='app-icon-192.png')||!manifest.icons.some(icon=>icon.src==='app-icon-512.png'))throw new Error('PWA manifest must expose generated PNG icons');
+          console.log('PASS: privacy-safe responsive profile, PWA icon/bundle generation and correct-only patrol EXP');
           NODE
       - name: Validate patrol decision and reward invariants
         run: |
@@ -694,4 +696,80 @@ jobs:
             if (lowerSql.includes(forbidden)) throw new Error('Quiz-bank diagnostic must remain read-only: ' + forbidden);
           }
           console.log('PASS: read-only audit covers general, department and vehicle bank structure, sources and duplicate prompts');
+          NODE
+
+      - name: Validate website-only scope and additive recovery migration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const migrationPath = 'supabase/migrations/20261204180000_repair_two_corps_catalog_and_source_columns.sql';
+          const migration = fs.readFileSync(migrationPath, 'utf8');
+          const configSource = fs.readFileSync('corps-config.js', 'utf8');
+          if (pkg.dependencies?.['@capacitor/android'] || pkg.dependencies?.['@capacitor/core'] ||
+              pkg.devDependencies?.['@capacitor/cli'] || fs.existsSync('capacitor.config.json') ||
+              fs.existsSync('.github/workflows/android-apk.yml')) {
+            throw new Error('Android/Capacitor packaging must remain removed from the website-only project');
+          }
+          for (const token of [
+            'add column if not exists source_url',
+            'add column if not exists source_note',
+            "'cc_scuole'", "'cc_mobile'", "'cc_cufaa'", "'cc_nas'", "'cc_nil'", "'cc_tpc'", "'cc_agroalimentare'",
+            "'carabinieri'", 'on conflict (id) do nothing',
+            'v_count <> 11'
+          ]) {
+            if (!migration.includes(token)) throw new Error('Recovery migration missing safe catalogue/source operation: ' + token);
+          }
+          const lower = migration.toLowerCase();
+          for (const forbidden of ['delete from ', 'truncate ', 'drop table ', 'update public.profiles', 'update public.progress', 'alter table public.profiles', 'alter table public.progress']) {
+            if (lower.includes(forbidden)) throw new Error('Recovery migration contains forbidden destructive/account operation: ' + forbidden);
+          }
+          for (const forbidden of ['Polizia di Stato', 'Esercito Italiano', 'Marina Militare', 'Aeronautica Militare']) {
+            if (configSource.toLowerCase().includes(forbidden)) throw new Error('Out-of-scope Corps found in app configuration: ' + forbidden);
+          }
+          console.log('PASS: website-only package and additive two-Corps recovery migration');
+          NODE
+
+      - name: Enforce website-only Edge Function CORS
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const paths = [
+            'supabase/functions/admin-create-user/index.ts',
+            'supabase/functions/admin-user-action/index.ts',
+            'supabase/functions/audit-event/index.ts',
+            'supabase/functions/command-general-action/index.ts',
+            'supabase/functions/command-general-login/index.ts',
+            'supabase/functions/department-engine/index.ts',
+            'supabase/functions/game-engine/index.ts',
+            'supabase/functions/ministry-admin-action/index.ts',
+            'supabase/functions/ministry-login/index.ts',
+            'supabase/functions/quiz-engine/index.ts',
+            'supabase/functions/traffic-control-engine/index.ts',
+            'supabase/functions/username-login/index.ts'
+          ];
+          for (const path of paths) {
+            const source = fs.readFileSync(path, 'utf8');
+            if (/capacitor:\/\/localhost|ionic:\/\/localhost/i.test(source)) {
+              throw new Error('Native-app CORS origin remains in website backend: ' + path);
+            }
+            if (!source.includes('https://nnnsssxxxd-coder.github.io')) {
+              throw new Error('GitHub Pages origin missing from CORS allowlist: ' + path);
+            }
+          }
+          console.log('PASS: all 12 Edge Functions allow the Pages origin and reject obsolete native origins');
+          NODE
+
+      - name: Validate read-only editorial backlog
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('supabase/diagnostics/question-editorial-backlog.sql', 'utf8').toLowerCase();
+          for (const token of ['to_jsonb(q)', 'missing_source_url', 'generic_explanation', 'template_prompt', 'duplicate_prompt_inside_bank', 'invalid_correct_index']) {
+            if (!sql.includes(token)) throw new Error('Editorial backlog missing check: ' + token);
+          }
+          for (const forbidden of ['insert into public.', 'update public.', 'delete from public.', 'alter table public.', 'drop table public.', 'truncate ']) {
+            if (sql.includes(forbidden)) throw new Error('Editorial backlog must remain read-only: ' + forbidden);
+          }
+          console.log('PASS: editorial backlog checks sources, generic explanations, templates and duplicates without writes');
           NODE
