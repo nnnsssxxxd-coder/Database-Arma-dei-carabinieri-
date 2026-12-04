@@ -13,7 +13,7 @@ Polizia di Stato, Esercito, Marina Militare e Aeronautica Militare sono fuori pe
 - PR storica #4: chiusa e unita il 4 dicembre 2026; merge commit `4da026faefa62b5047d58086893508e435f5c8a3`.
 - PR #5: aggiornamento tecnico in bozza, branch `fix/two-corps-release-gates`.
 - Quality gate e validazione del sito risultano verdi per il commit precedente.
-- La nuova pipeline costruisce l'artefatto Pages e verifica script locali, manifest PWA, icone, cache service worker e configurazione dei due Corpi. Sul commit `7ed97e4f238d7f10548b84652c7acab635fa55fa` entrambi i workflow sono verdi: `Validate two-Corps website` e `App quality gate`.
+- La pipeline costruisce l'artefatto Pages e verifica script locali, manifest PWA, icone e precache. Sul commit `bb02ad5b45d50fccda19869a73d9ba1deb42e778` entrambi i workflow sono verdi; le modifiche CORS successive sono ora in verifica CI.
 - Rimossi il workflow Android APK e la configurazione Capacitor; il pacchetto Node resta necessario soltanto per generare il bundle Supabase usato dal sito.
 
 ## Evidenze live Supabase (solo SELECT)
@@ -87,6 +87,7 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 - Rimosse dipendenze e script Capacitor dal package Node.
 - Il sito conserva il bundle UMD di Supabase generato durante il build Pages.
 - Incrementata la cache PWA a `database-forze-ordine-v18`.
+- Rimossi gli origin `capacitor://localhost` e `ionic://localhost` dagli allowlist CORS delle Edge Functions web; mantenuti gli origin GitHub Pages e localhost per sviluppo. Aggiunto un controllo CI per impedire regressioni.
 - La nuova validazione costruisce una cartella Pages in CI e controlla i riferimenti locali, il service worker e le icone effettivamente pubblicate.
 
 ## Sicurezza e operazioni non eseguite
@@ -109,6 +110,9 @@ La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo 
 
 ## Fonti istituzionali usate per il catalogo
 
-- Organizzazione dell'Arma: https://www.carabinieri.it/chi-siamo/oggi/organizzazione
-- Comando delle Scuole: https://www.carabinieri.it/in-vostro-aiuto/amm-trasp/amm-trasp-cc/organizzazione/articolazione-degli-uffici/organigramma/comando-delle-scuole
-- Tutela Forestale, Ambientale e Agroalimentare: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/tutela-forestale-ambientale-e-agroalimentare
+- Organizzazione e articolazioni mobili/speciali: https://www.carabinieri.it/chi-siamo/oggi/organizzazione
+- Organigramma e Comando delle Scuole: https://www.carabinieri.it/in-vostro-aiuto/amm-trasp/amm-trasp-cc/organizzazione/articolazione-degli-uffici/organigramma/comando-delle-scuole
+- NAS — Comando Tutela Salute: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-carabinieri-per-la-tutela-della-salute
+- Tutela del Lavoro: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-per-la-tutela-del-lavoro
+- Tutela del Patrimonio Culturale: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-carabinieri-per-la-tutela-del-patrimonio-culturale
+- CUFAA e Tutela Agroalimentare: https://www.carabinieri.it/chi-siamo/oggi/organizzazione/tutela-forestale-ambientale-e-agroalimentare
