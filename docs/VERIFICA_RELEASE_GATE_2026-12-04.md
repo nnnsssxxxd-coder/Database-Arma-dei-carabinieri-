@@ -63,6 +63,8 @@ Le versioni delle migrazioni presenti nel repository ma non registrate nella cro
 
 Il riscontro sullo schema live è coerente con il drift: `quiz_questions` e `department_questions` non hanno `source_url` e `source_note`; `vehicle_brevetto_question_bank` li possiede. Il catalogo Carabinieri contiene quattro record attivi, mentre il file di configurazione ne elenca undici.
 
+**Impatto runtime:** `quiz-engine` e `department-engine` selezionano esplicitamente `source_url` e `source_note` e rifiutano i quesiti senza fonte specifica. Dopo la migrazione, i campi saranno presenti ma resteranno NULL finché ogni domanda non verrà verificata editorialmente. Pertanto non si deve distribuire il codice Edge aggiornato né riattivare le banche prima di aver applicato lo schema e completato le fonti: altrimenti le query possono fallire o le banche essere correttamente bloccate dal validatore.
+
 **Non applicare in blocco le migrazioni mancanti.** Le 80 versioni remote e i 62 file locali non sono una cronologia perfettamente allineata; prima di usare `supabase db push` occorre ricostruire gli hash/contenuti storici e classificare le versioni già applicate, rinominate o rimosse.
 
 ## Ripristino aggiunto nel branch
@@ -79,6 +81,8 @@ La migrazione è additiva e idempotente:
 - non genera domande fittizie e non modifica account, membership, password, progressi o tentativi.
 
 La migrazione **non è stata eseguita** su Supabase. Va applicata soltanto dopo la riconciliazione della cronologia remota.
+
+È stato aggiunto anche `supabase/diagnostics/question-editorial-backlog.sql`, un report read-only che restituisce gli ID e i testi dei quesiti da correggere, le fonti mancanti, le spiegazioni corte, le opzioni non valide e i duplicati dentro ciascuna banca. Usa `to_jsonb` per poter funzionare anche prima che i campi fonte siano aggiunti alle due tabelle.
 
 ## Correzioni sito-only
 
