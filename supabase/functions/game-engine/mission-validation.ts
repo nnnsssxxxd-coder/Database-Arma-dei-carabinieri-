@@ -1,4 +1,21 @@
-import { isSpecificQuestionSourceNote } from "../_shared/verified-source.ts";
+function isSpecificQuestionSourceNote(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  const note = raw.trim().toLocaleLowerCase("it");
+  if (note.length < 40) return false;
+  const exactPlaceholders = new Set([
+    "fonte", "fonte istituzionale", "fonte normativa", "fonte ufficiale",
+    "domanda basata su fonte normativa o istituzionale; formulazione alternativa."
+  ]);
+  if (exactPlaceholders.has(note)) return false;
+  const genericPhrases = [
+    "fonte istituzionale verificabile per questo quesito",
+    "fonte normativa verificabile per questo quesito",
+    "formulazione alternativa", "riferimento generico", "fonte da verificare",
+    "fonte non disponibile", "da completare", "placeholder", "tbd", "todo",
+    "la risposta è coerente con la normativa e con le informazioni istituzionali di riferimento"
+  ];
+  return !genericPhrases.some((phrase) => note.includes(phrase));
+}
 
 export type MissionQuestion = {
   prompt: string;
