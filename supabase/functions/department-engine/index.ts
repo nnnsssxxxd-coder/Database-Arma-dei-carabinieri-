@@ -4,8 +4,6 @@ const ALLOWED_ORIGINS = new Set([
   
   "https://localhost",
   "http://localhost",
-  "capacitor://localhost",
-  "ionic://localhost",
   "https://nnnsssxxxd-coder.github.io"
 ]);
 function corsHeadersFor(req: Request) {
