@@ -1,4 +1,4 @@
-const CACHE_NAME = "database-forze-ordine-v17";
+const CACHE_NAME = "database-forze-ordine-v18";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./app-icon.svg", "./app-hero.svg", "./corps-config.js", "./supabase.js"];
 
 self.addEventListener("install", event => {
