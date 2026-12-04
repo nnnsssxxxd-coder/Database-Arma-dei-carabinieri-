@@ -31,6 +31,7 @@ const admin = createClient(url, service, { auth: { persistSession: false } });
 
 import { displayMissionOptions, missionOptions, missionQuestionIsValid, normalizeMissionAnswer, type MissionQuestion } from "./mission-validation.ts";
 import { ADDITIONAL_MISSIONS } from "./mission-bank-additions.ts";
+import { EXPANSION_MISSIONS } from "./mission-bank-expansion.ts";
 type MissionScenario={id:string;title:string;scenario:string;questions:MissionQuestion[]};
 const MISSION_BANK:Record<string,MissionScenario[]> = {
  carabinieri:[
@@ -74,6 +75,15 @@ for (const [branch, scenarios] of Object.entries(ADDITIONAL_MISSIONS)) {
   if (!MISSION_BANK[branch]) throw new Error("Mission branch not configured: " + branch);
   const replacementIds = new Set(scenarios.map((scenario) => scenario.id));
   MISSION_BANK[branch] = MISSION_BANK[branch].filter((scenario) => !replacementIds.has(scenario.id));
+  MISSION_BANK[branch].push(...scenarios);
+}
+for (const [branch, scenarios] of Object.entries(EXPANSION_MISSIONS)) {
+  if (!MISSION_BANK[branch]) throw new Error("Mission expansion branch not configured: " + branch);
+  const existingIds = new Set(MISSION_BANK[branch].map((scenario) => scenario.id));
+  for (const scenario of scenarios) {
+    if (existingIds.has(scenario.id)) throw new Error("Duplicate mission ID in expansion: " + branch + "/" + scenario.id);
+    existingIds.add(scenario.id);
+  }
   MISSION_BANK[branch].push(...scenarios);
 }
 function publicMissions(branch:string){
