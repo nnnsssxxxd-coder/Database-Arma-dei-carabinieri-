@@ -2,7 +2,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const ALLOWED_ORIGINS = new Set([
   
   "https://localhost",
-  "capacitor://localhost",
   "http://localhost",
   "http://localhost:8100",
   "https://localhost:8100",
