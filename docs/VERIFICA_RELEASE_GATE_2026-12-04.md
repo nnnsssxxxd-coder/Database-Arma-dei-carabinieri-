@@ -45,7 +45,7 @@ Cataloghi attivi:
 
 La banca dei reparti Finanza riusa gli stessi 100 prompt nelle 11 banche (1.100 righe, 100 prompt distinti complessivi). Anche le banche Carabinieri hanno 100 prompt distinti ciascuna, ma presentano riuso tra veicoli: 112 prompt unici complessivi sulle quattro banche.
 
-Ulteriore verifica dei testi attivi: 350/400 domande reparto Carabinieri hanno una spiegazione che il validatore considera generica; 176/400 usano formulazioni modello. Nella banca generale Carabinieri, 30/100 prompt sono formulati come template. Le 1.100 righe reparto Finanza sono 100 prompt ripetuti fra gli 11 reparti. Questi record non possono essere considerati contenuto editoriale completo anche quando le quattro opzioni sono formalmente valide.
+Ulteriore verifica per singolo reparto: ciascuna delle quattro banche Carabinieri contiene 100 prompt testualmente distinti, ma 86–88 spiegazioni su 100 sono generiche e 44 prompt su 100 hanno formulazioni modello. La banca generale Carabinieri contiene 30/100 prompt modello. Ciascuna delle 11 banche Finanza contiene 100 righe, ma sono gli stessi 100 prompt riutilizzati fra tutti i reparti. Questi record non possono essere considerati contenuto editoriale completo anche quando le quattro opzioni sono formalmente valide.
 
 Il totale attivo è 2.500 righe, ma solo 829 prompt distinti globalmente. Le righe non vanno confuse con il numero di quesiti unici. Obiettivo editoriale: almeno 7.000 prompt globalmente distinti, senza duplicazioni o parafrasi artificiali.
 
