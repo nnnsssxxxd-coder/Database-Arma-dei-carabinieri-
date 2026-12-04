@@ -88,21 +88,21 @@ values
     'cc_nas',
     'Comando Carabinieri per la Tutela della Salute (NAS)',
     'Comando specializzato nella prevenzione e nel contrasto degli illeciti che incidono sulla salute pubblica.',
-    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione',
+    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-carabinieri-per-la-tutela-della-salute',
     true,'carabinieri'
   ),
   (
     'cc_nil',
     'Comando Carabinieri per la Tutela del Lavoro',
     'Comando specializzato nella vigilanza e tutela della normativa in materia di lavoro, previdenza e assistenza sociale.',
-    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione',
+    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-per-la-tutela-del-lavoro',
     true,'carabinieri'
   ),
   (
     'cc_tpc',
     'Comando Carabinieri per la Tutela del Patrimonio Culturale',
     'Comando specializzato nella prevenzione e nel contrasto dei reati contro il patrimonio culturale.',
-    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione',
+    'https://www.carabinieri.it/chi-siamo/oggi/organizzazione/mobile-e-speciale/comando-carabinieri-per-la-tutela-del-patrimonio-culturale',
     true,'carabinieri'
   ),
   (
