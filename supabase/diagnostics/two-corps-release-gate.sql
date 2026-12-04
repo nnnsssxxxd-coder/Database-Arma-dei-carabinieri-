@@ -85,11 +85,25 @@ select 'global', 'both-corps', 'unique_active_prompts=' || unique_active_prompts
 from global_unique
 order by 1, 2;
 
--- Explicit duplicate report: no prompt may be reused across two active banks
--- of the same kind within the same Corps.
+-- Explicit duplicate report. This second statement repeats its own CTE because
+-- PostgreSQL CTEs are scoped to one statement only.
+with bank_prompts as (
+  select 'department'::text as kind, q.service_branch, q.department_id::text as bank_id,
+         lower(regexp_replace(btrim(q.prompt), '[[:space:]]+', ' ', 'g')) as prompt_key
+  from public.department_questions q
+  join public.department_catalog d
+    on d.id = q.department_id and d.service_branch = q.service_branch and d.active
+  where q.active
+  union all
+  select 'vehicle', c.service_branch, q.vehicle_id::text,
+         lower(regexp_replace(btrim(q.prompt), '[[:space:]]+', ' ', 'g'))
+  from public.vehicle_brevetto_question_bank q
+  join public.vehicle_brevetto_catalog c on c.id = q.vehicle_id and c.active
+  where q.active
+)
 select kind, service_branch, prompt_key,
        count(distinct bank_id) as banks_reusing_prompt
-from normalized
+from bank_prompts
 group by kind, service_branch, prompt_key
 having count(distinct bank_id) > 1
 order by kind, service_branch, banks_reusing_prompt desc, prompt_key;
